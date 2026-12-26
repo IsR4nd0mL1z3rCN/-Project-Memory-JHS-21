@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>控制器 · A Page of Memory</title>
+<style>
+  :root {
+    --gold: #e8b84b;
+    --gold-soft: rgba(232, 184, 75, .16);
+    --red: #e0655f;
+    --green: #6fbf73;
+    --bg: #0b1020;
+    --card: rgba(255, 255, 255, .05);
+    --line: rgba(255, 255, 255, .13);
+    --text: #eef1f8;
+    --text-dim: #9aa3b8;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    background: radial-gradient(1000px 700px at 50% -10%, #1b2440 0%, var(--bg) 60%) fixed;
+    color: var(--text);
+    font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+    min-height: 100vh; user-select: none;
+  }
+  .wrap { max-width: 480px; margin: 0 auto; padding: 24px 16px 48px; }
+
+  h1 { font-size: 18px; letter-spacing: .2em; text-align: center; margin-bottom: 4px; }
+  .tip { text-align: center; color: var(--text-dim); font-size: 12px; margin-bottom: 20px; }
+
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 18px; margin-bottom: 14px; }
+
+  #joinRow { display: flex; gap: 10px; }
+  #code {
+    flex: 1; background: rgba(0,0,0,.28); border: 1px solid var(--line); border-radius: 10px;
+    color: var(--text); font-size: 22px; font-family: inherit; text-align: center;
+    letter-spacing: .4em; padding: 10px; outline: none;
+  }
+  #code:focus { border-color: var(--gold); }
+  #joinBtn {
+    border: none; border-radius: 10px; padding: 0 22px; cursor: pointer;
+    background: linear-gradient(135deg, #f0c766, #dfa538); color: #201503;
+    font-size: 15px; font-weight: 600; font-family: inherit;
+  }
+  #status { margin-top: 12px; text-align: center; font-size: 13px; color: var(--text-dim); }
+  .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; margin-right: 6px; background: #666; }
+  .dot.on { background: var(--green); box-shadow: 0 0 8px var(--green); }
+
+  #panel { display: none; }
+  #now { text-align: center; margin-bottom: 14px; }
+  #nowCh { font-size: 12px; color: var(--gold); letter-spacing: .3em; margin-bottom: 4px; }
+  #nowTitle { font-size: 22px; font-weight: 600; }
+  #nowMode { font-size: 12px; color: var(--text-dim); margin-top: 4px; }
+
+  .big-btn {
+    width: 100%; border: none; border-radius: 14px; cursor: pointer; font-family: inherit;
+    padding: 22px 0; font-size: 21px; font-weight: 600; letter-spacing: .25em; text-indent: .25em;
+    background: linear-gradient(135deg, #f0c766, #dfa538); color: #201503; margin-bottom: 12px;
+  }
+  .big-btn:active { transform: scale(.98); }
+  .row { display: flex; gap: 10px; }
+  .btn {
+    flex: 1; background: none; border: 1px solid var(--line); color: var(--text);
+    border-radius: 12px; padding: 14px 0; font-size: 15px; cursor: pointer; font-family: inherit;
+  }
+  .btn:active { border-color: var(--gold); color: var(--gold); }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 14px; }
+  .chip {
+    border: 1px solid var(--line); border-radius: 99px; padding: 8px 16px;
+    font-size: 13px; color: var(--text-dim); cursor: pointer;
+  }
+  .chip:active { border-color: var(--gold); color: var(--gold); }
+  .sec-t { font-size: 12px; color: var(--text-dim); text-align: center; margin-top: 16px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>舞台控制器</h1>
+  <p class="tip">输入主舞台右上角显示的 4 位翻页码</p>
+
+  <div class="card">
+    <div id="joinRow">
+      <input id="code" inputmode="numeric" maxlength="4" placeholder="0000">
+      <button id="joinBtn">连接</button>
+    </div>
+    <div id="status"><span class="dot" id="dot"></span><span id="statusText">未连接</span></div>
+  </div>
+
+  <div id="panel">
+    <div class="card">
+      <div id="now">
+        <div id="nowCh">—</div>
+        <div id="nowTitle">等待状态…</div>
+        <div id="nowMode">—</div>
+      </div>
+      <button class="big-btn" id="nextBtn">下一页</button>
+      <div class="row">
+        <button class="btn" id="prevBtn">上一页</button>
+        <button class="btn" id="fsBtn">主屏全屏</button>
+      </div>
+      <div class="sec-t">跳转到章节</div>
+      <div class="chips">
+        <div class="chip" data-ch="暖场">暖场</div>
+        <div class="chip" data-ch="开场">开场</div>
+        <div class="chip" data-ch="节目">节目</div>
+        <div class="chip" data-ch="游戏">游戏</div>
+        <div class="chip" data-ch="结尾">结尾</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+if (sessionStorage.getItem('mj21_gate') !== '1') location.replace('/index.html?to=main/controller/');
+
+const $ = id => document.getElementById(id);
+let pc = null, dc = null, joined = false;
+
+function setStatus(on, text) {
+  $('dot').className = 'dot' + (on ? ' on' : '');
+  $('statusText').textContent = text;
+}
+
+async function join() {
+  const code = $('code').value.trim();
+  if (!/^\d{4}$/.test(code)) { setStatus(false, '请输入 4 位数字房间码'); return; }
+  if (joined) return;
+  joined = true;
+  setStatus(false, '正在连接…');
+
+  pc = new RTCPeerConnection({ iceServers: [
+    { urls: ['stun:stun.l.google.com:19302'] },
+    { urls: ['stun:stun.miwifi.com:3478'] },
+    { urls: ['stun:stun.qq.com:3478'] },
+  ]});
+  pc.onicecandidate = e => {
+    if (e.candidate) fetch('/api/rtc/cand', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ code, role: 'ctrl', cand: e.candidate.toJSON() }) });
+  };
+  pc.ondatachannel = e => {
+    dc = e.channel;
+    dc.onopen = () => { setStatus(true, '已连接'); $('panel').style.display = 'block'; };
+    dc.onclose = () => { setStatus(false, '已断开,点连接重试'); joined = false; };
+    dc.onmessage = ev => {
+      let m; try { m = JSON.parse(ev.data); } catch { return; }
+      if (m.type === 'state') {
+        $('nowCh').textContent = m.ch + ' · ' + (m.i + 1) + '/' + m.n;
+        $('nowTitle').textContent = m.title;
+        $('nowMode').textContent = m.mode === 'auto' ? '自动播放中' : '等待手动翻页';
+      }
+    };
+  };
+
+  // 等 offer
+  const offerPoll = setInterval(async () => {
+    try {
+      const r = await (await fetch(`/api/rtc?code=${code}&want=offer`)).json();
+      if (!r.found) return;
+      clearInterval(offerPoll);
+      await pc.setRemoteDescription({ type: 'offer', sdp: r.sdp });
+      const ans = await pc.createAnswer();
+      await pc.setLocalDescription(ans);
+      await fetch('/api/rtc/answer', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ code, sdp: ans.sdp }) });
+      // 收主机候选
+      setInterval(async () => {
+        const c = await (await fetch(`/api/rtc/cand?code=${code}&from=host`)).json();
+        (c.items || []).forEach(x => pc.addIceCandidate(x).catch(() => {}));
+      }, 1000);
+    } catch {}
+  }, 800);
+}
+
+function send(o) { if (dc && dc.readyState === 'open') dc.send(JSON.stringify(o)); }
+
+$('joinBtn').addEventListener('click', join);
+$('code').addEventListener('keydown', e => { if (e.key === 'Enter') join(); });
+$('nextBtn').addEventListener('click', () => send({ type: 'next' }));
+$('prevBtn').addEventListener('click', () => send({ type: 'prev' }));
+$('fsBtn').addEventListener('click', () => send({ type: 'fs' }));
+document.querySelectorAll('.chip').forEach(c => {
+  c.addEventListener('click', () => send({ type: 'chapter', ch: c.dataset.ch }));
+});
+</script>
+</body>
+</html>
