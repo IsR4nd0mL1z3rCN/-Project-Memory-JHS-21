@@ -183,16 +183,16 @@
   <header>
     <div class="year">2026 → 2027</div>
     <h1>元旦联欢会 · 节目报备</h1>
-    <p class="sub">想上台秀一把?填完这张表,舞台就有你一号</p>
+    <p class="sub">请尽快完成</p>
   </header>
 
-  <div id="closedBanner">本期节目报备已截止,无法再提交新节目</div>
+  <div id="closedBanner">节目报备已截止</div>
   <div id="mine"></div>
 
   <form class="card" id="form" novalidate>
     <div class="field">
       <label class="lbl" for="title">节目名称<span class="req">*</span></label>
-      <input type="text" id="title" maxlength="30" placeholder="例如:夜空中最亮的星">
+      <input type="text" id="title" maxlength="30" placeholder="e.g.一个节目">
     </div>
 
     <div class="field">
@@ -205,7 +205,6 @@
         <option>相声</option>
         <option>乐器演奏</option>
         <option>朗诵</option>
-        <option>魔术</option>
         <option value="其他">其他(请补充)</option>
       </select>
       <div id="typeOtherBox"><input type="text" id="typeOther" maxlength="20" placeholder="具体是什么类型?"></div>
@@ -237,18 +236,18 @@
         <div class="rbtn" data-v="yes">有素材</div>
       </div>
       <div id="materialBox">
-        <textarea id="materialDetail" maxlength="300" placeholder="写清素材内容和提交方式;网盘链接请直接粘贴在这里"></textarea>
+        <textarea id="materialDetail" maxlength="300" placeholder="填写素材内容和提交方式;网盘链接请直接粘贴在这里"></textarea>
       </div>
     </div>
 
     <div class="field">
       <label class="lbl" for="props">道具需求<span class="hint">选填</span></label>
-      <textarea id="props" maxlength="200" placeholder="需要班里帮忙准备什么道具?没有就留空"></textarea>
+      <textarea id="props" maxlength="200" placeholder="填写所需的，无法准备的道具"></textarea>
     </div>
 
     <div class="field">
       <label class="lbl" for="note">备注<span class="hint">选填</span></label>
-      <textarea id="note" maxlength="500" placeholder="其他任何想说明的"></textarea>
+      <textarea id="note" maxlength="500" placeholder="补充说明"></textarea>
     </div>
 
     <!-- 蜜罐:正常用户看不见 -->
@@ -262,7 +261,7 @@
   <div class="card" id="done">
     <div class="check"><svg viewBox="0 0 24 24"><path d="M4 12.5 L10 18 L20 6"/></svg></div>
     <h2>报备成功</h2>
-    <p>节目已进入筹备清单,组织方会尽快确认顺序</p>
+    <p>已提交</p>
     <button id="againBtn">再报一个节目</button>
   </div>
 
