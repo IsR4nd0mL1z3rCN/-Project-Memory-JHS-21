@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>管理端 · 节目报备</title>
+<style>
+  :root {
+    --gold: #e8b84b;
+    --gold-soft: rgba(232, 184, 75, .16);
+    --red: #e0655f;
+    --green: #6fbf73;
+    --bg: #0b1020;
+    --card: rgba(255, 255, 255, .05);
+    --line: rgba(255, 255, 255, .13);
+    --text: #eef1f8;
+    --text-dim: #9aa3b8;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: radial-gradient(1200px 800px at 70% -10%, #1b2440 0%, var(--bg) 55%) fixed;
+    color: var(--text);
+    font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+    line-height: 1.6;
+  }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 40px 16px 64px; }
+
+  /* 登录 */
+  #login { max-width: 380px; margin: 12vh auto 0; background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 32px 28px; backdrop-filter: blur(10px); }
+  #login h1 { font-size: 20px; text-align: center; margin-bottom: 6px; letter-spacing: .1em; }
+  #login .tip { text-align: center; color: var(--text-dim); font-size: 12px; margin-bottom: 22px; }
+  .lbl { display: block; font-size: 13px; margin-bottom: 6px; color: var(--text-dim); }
+  #login input {
+    width: 100%; background: rgba(0,0,0,.28); border: 1px solid var(--line); border-radius: 10px;
+    color: var(--text); font-size: 15px; font-family: inherit; padding: 10px 14px; outline: none; margin-bottom: 16px;
+  }
+  #login input:focus { border-color: var(--gold); }
+  #loginBtn {
+    width: 100%; padding: 12px 0; border: none; border-radius: 10px; cursor: pointer;
+    background: linear-gradient(135deg, #f0c766, #dfa538); color: #201503;
+    font-size: 15px; font-weight: 600; font-family: inherit; letter-spacing: .2em; text-indent: .2em;
+  }
+  #loginErr { display: none; margin-top: 12px; text-align: center; color: #f0a49f; font-size: 13px; }
+
+  /* 仪表盘 */
+  #dash { display: none; }
+  .topbar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 18px; }
+  .topbar h1 { font-size: 20px; margin-right: auto; letter-spacing: .08em; }
+  .pill { font-size: 12px; padding: 4px 12px; border-radius: 99px; border: 1px solid; }
+  .pill.on { color: var(--green); border-color: rgba(111,191,115,.5); background: rgba(111,191,115,.1); }
+  .pill.off { color: #f0a49f; border-color: rgba(224,101,95,.5); background: rgba(224,101,95,.1); }
+  .btn {
+    background: none; border: 1px solid var(--line); color: var(--text); border-radius: 8px;
+    padding: 6px 14px; font-size: 13px; cursor: pointer; font-family: inherit;
+  }
+  .btn:hover { border-color: var(--gold); color: var(--gold); }
+  .btn.warn { border-color: rgba(224,101,95,.5); color: #f0a49f; }
+  .btn.gold { border-color: var(--gold); color: var(--gold); }
+
+  .stats { display: flex; gap: 12px; margin-bottom: 18px; flex-wrap: wrap; }
+  .stat { flex: 1; min-width: 140px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px 18px; }
+  .stat .v { font-size: 26px; font-weight: 600; color: var(--gold); font-variant-numeric: tabular-nums; }
+  .stat .k { font-size: 12px; color: var(--text-dim); margin-top: 2px; }
+
+  table { width: 100%; border-collapse: collapse; background: var(--card); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; font-size: 13px; }
+  th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid rgba(255,255,255,.07); vertical-align: top; }
+  th { color: var(--text-dim); font-weight: 500; font-size: 12px; white-space: nowrap; background: rgba(0,0,0,.2); }
+  tr.data-row { cursor: pointer; }
+  tr.data-row:hover td { background: rgba(255,255,255,.03); }
+  tr.banned td { opacity: .45; }
+  tr.detail-row td { background: rgba(0,0,0,.18); color: var(--text-dim); font-size: 12px; cursor: default; }
+  .tag { font-size: 11px; padding: 1px 8px; border-radius: 99px; border: 1px solid var(--line); color: var(--text-dim); white-space: nowrap; }
+  .tag.ban { color: #f0a49f; border-color: rgba(224,101,95,.45); }
+  .tag.mat { color: var(--gold); border-color: rgba(232,184,75,.4); }
+  .ops button { margin-right: 6px; margin-bottom: 4px; }
+  .sub-line { color: var(--text-dim); font-size: 12px; }
+
+  #logPanel { margin-top: 24px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px 18px; }
+  #logPanel h3 { font-size: 14px; margin-bottom: 8px; color: var(--text-dim); font-weight: 500; }
+  #logList { font-size: 12px; color: var(--text-dim); max-height: 180px; overflow-y: auto; }
+  #logList div { padding: 3px 0; border-bottom: 1px dashed rgba(255,255,255,.06); }
+  #logList .who { color: var(--gold); }
+
+  #toast {
+    position: fixed; left: 50%; bottom: 32px; transform: translateX(-50%);
+    background: rgba(20,26,48,.95); border: 1px solid var(--gold); color: var(--gold);
+    padding: 10px 22px; border-radius: 10px; font-size: 14px; display: none; z-index: 9;
+  }
+
+  .empty { text-align: center; color: var(--text-dim); padding: 32px 0; }
+  @media (max-width: 760px) {
+    .hide-sm { display: none; }
+    .wrap { padding: 24px 10px 48px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div id="login">
+    <h1>节目报备 · 管理端</h1>
+    <p class="tip">请输入管理密码和你的管理员标识</p>
+    <label class="lbl" for="pwd">管理密码</label>
+    <input type="password" id="pwd" autocomplete="current-password">
+    <label class="lbl" for="who">管理员标识<span style="opacity:.7">(如:A / B / 名字,操作会留痕)</span></label>
+    <input type="text" id="who" maxlength="20" placeholder="你是谁?">
+    <button id="loginBtn">进入管理端</button>
+    <div id="loginErr"></div>
+  </div>
+
+  <div id="dash">
+    <div class="topbar">
+      <h1>节目报备 · 管理端</h1>
+      <span class="pill on" id="statusPill">接收中</span>
+      <button class="btn gold" id="toggleBtn">截止报备</button>
+      <button class="btn" id="exportBtn">导出 CSV</button>
+      <button class="btn" id="jsonBtn">复制配置 JSON</button>
+      <button class="btn" id="reloadBtn">刷新</button>
+      <button class="btn warn" id="logoutBtn">退出</button>
+    </div>
+
+    <div class="stats">
+      <div class="stat"><div class="v" id="stCount">0</div><div class="k">有效节目数</div></div>
+      <div class="stat"><div class="v" id="stPeople">0</div><div class="k">覆盖人数(去重学号)</div></div>
+      <div class="stat"><div class="v" id="stDur">0</div><div class="k">总时长(分钟)</div></div>
+    </div>
+
+    <table>
+      <thead>
+        <tr>
+          <th>提交时间</th><th>节目</th><th class="hide-sm">表演者</th><th>时长</th>
+          <th class="hide-sm">素材</th><th>状态</th><th>操作</th>
+        </tr>
+      </thead>
+      <tbody id="tbody"></tbody>
+    </table>
+
+    <div id="logPanel">
+      <h3>操作日志(最近 50 条)</h3>
+      <div id="logList"></div>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+<script>
+// ============================================================
+// API 与页面同域(Pages Functions),无需修改
+// ============================================================
+const API = '';
+
+const $ = id => document.getElementById(id);
+let PWD = sessionStorage.getItem('mj21_pwd') || '';
+let WHO = sessionStorage.getItem('mj21_who') || '';
+let items = [];
+let expanded = new Set();
+let closedState = false;
+
+function authHeaders() {
+  return { 'Authorization': 'Bearer ' + PWD, 'X-Admin-Id': WHO };
+}
+function toast(msg) {
+  const t = $('toast');
+  t.textContent = msg; t.style.display = 'block';
+  clearTimeout(t._h); t._h = setTimeout(() => t.style.display = 'none', 2200);
+}
+function fmtTime(iso) {
+  const d = new Date(iso);
+  const p = n => String(n).padStart(2, '0');
+  return `${d.getMonth() + 1}/${d.getDate()} ${p(d.getHours())}:${p(d.getMinutes())}`;
+}
+
+// ---- 登录 ----
+async function doLogin() {
+  PWD = $('pwd').value;
+  WHO = $('who').value.trim();
+  if (!WHO) { $('loginErr').textContent = '请填写管理员标识'; $('loginErr').style.display = 'block'; return; }
+  const ok = await loadAll(true);
+  if (!ok) return;
+  sessionStorage.setItem('mj21_pwd', PWD);
+  sessionStorage.setItem('mj21_who', WHO);
+  $('login').style.display = 'none';
+  $('dash').style.display = 'block';
+}
+$('loginBtn').addEventListener('click', doLogin);
+$('pwd').addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(); });
+
+async function loadAll(silent) {
+  try {
+    const r = await fetch(API + '/api/list', { headers: authHeaders() });
+    const d = await r.json();
+    if (r.status === 401) {
+      if (silent) { $('loginErr').textContent = '管理密码错误'; $('loginErr').style.display = 'block'; }
+      else toast('密码已失效,请重新登录');
+      sessionStorage.removeItem('mj21_pwd');
+      return false;
+    }
+    if (!d.ok) throw 0;
+    items = d.items;
+    closedState = !!d.closed;
+    render();
+    loadLog();
+    return true;
+  } catch {
+    if (silent) { $('loginErr').textContent = '连不上服务器,检查 Worker 地址和网络'; $('loginErr').style.display = 'block'; }
+    else toast('加载失败,请重试');
+    return false;
+  }
+}
+
+function render() {
+  const valid = items.filter(i => !i.banned);
+  $('stCount').textContent = valid.length;
+  $('stPeople').textContent = new Set(valid.flatMap(i => i.performers)).size;
+  $('stDur').textContent = Math.round(valid.reduce((s, i) => s + i.duration, 0) * 10) / 10;
+
+  const pill = $('statusPill');
+  pill.textContent = closedState ? '已截止' : '接收中';
+  pill.className = 'pill ' + (closed ? 'off' : 'on');
+  $('toggleBtn').textContent = closed ? '重新开放' : '截止报备';
+
+  const tb = $('tbody');
+  tb.innerHTML = '';
+  if (!items.length) {
+    tb.innerHTML = '<tr><td colspan="7" class="empty">还没有任何报备</td></tr>';
+    return;
+  }
+  items.forEach(it => {
+    const tr = document.createElement('tr');
+    tr.className = 'data-row' + (it.banned ? ' banned' : '');
+
+    const tdT = document.createElement('td');
+    tdT.innerHTML = `<div>${fmtTime(it.createdAt)}</div>` + (it.updatedAt ? '<div class="sub-line">改于 ' + fmtTime(it.updatedAt) + '</div>' : '');
+    tr.appendChild(tdT);
+
+    const tdN = document.createElement('td');
+    const nm = document.createElement('div');
+    nm.textContent = it.title + (it.type === '其他' ? `(${it.typeOther})` : '');
+    const tp = document.createElement('div');
+    tp.className = 'sub-line'; tp.textContent = it.type === '其他' ? `其他 · ${it.typeOther}` : it.type;
+    tdN.appendChild(nm); tdN.appendChild(tp);
+    tr.appendChild(tdN);
+
+    const tdP = document.createElement('td');
+    tdP.className = 'hide-sm';
+    tdP.textContent = it.performers.join(', ');
+    tr.appendChild(tdP);
+
+    const tdD = document.createElement('td');
+    tdD.textContent = it.duration + '′';
+    tr.appendChild(tdD);
+
+    const tdM = document.createElement('td');
+    tdM.className = 'hide-sm';
+    if (it.hasMaterial) {
+      const tag = document.createElement('span');
+      tag.className = 'tag mat'; tag.textContent = '有素材';
+      tdM.appendChild(tag);
+    } else tdM.textContent = '无';
+    tr.appendChild(tdM);
+
+    const tdS = document.createElement('td');
+    if (it.banned) {
+      const tag = document.createElement('span');
+      tag.className = 'tag ban';
+      tag.textContent = it.bannedBy ? `已驳回 · ${it.bannedBy}` : '已驳回';
+      tdS.appendChild(tag);
+    } else tdS.textContent = '正常';
+    tr.appendChild(tdS);
+
+    const tdO = document.createElement('td');
+    tdO.className = 'ops';
+    const bBan = document.createElement('button');
+    bBan.className = 'btn'; bBan.textContent = it.banned ? '恢复' : '驳回';
+    bBan.addEventListener('click', e => { e.stopPropagation(); ban(it); });
+    const bDel = document.createElement('button');
+    bDel.className = 'btn warn'; bDel.textContent = '删除';
+    bDel.addEventListener('click', e => { e.stopPropagation(); del(it); });
+    tdO.appendChild(bBan); tdO.appendChild(bDel);
+    tr.appendChild(tdO);
+
+    tr.addEventListener('click', () => {
+      expanded.has(it.id) ? expanded.delete(it.id) : expanded.add(it.id);
+      render();
+    });
+    tb.appendChild(tr);
+
+    if (expanded.has(it.id)) {
+      const dr = document.createElement('tr');
+      dr.className = 'detail-row';
+      const td = document.createElement('td');
+      td.colSpan = 7;
+      const lines = [];
+      lines.push('表演者学号:' + it.performers.join(', '));
+      if (it.hasMaterial) lines.push('素材:' + it.materialDetail);
+      if (it.props) lines.push('道具:' + it.props);
+      if (it.note) lines.push('备注:' + it.note);
+      td.innerHTML = lines.map(l => '<div>' + l.replace(/</g, '&lt;') + '</div>').join('');
+      dr.appendChild(td);
+      tb.appendChild(dr);
+    }
+  });
+}
+
+async function ban(it) {
+  try {
+    const r = await fetch(API + '/api/ban/' + it.id, {
+      method: 'POST', headers: { ...authHeaders(), 'Content-Type': 'application/json' },
+      body: JSON.stringify({ banned: !it.banned }),
+    });
+    const d = await r.json();
+    if (!d.ok) return toast(d.error || '操作失败');
+    toast(it.banned ? '已恢复' : '已驳回');
+    loadAll();
+  } catch { toast('网络错误'); }
+}
+
+async function del(it) {
+  if (!confirm(`确定删除「${it.title}」吗?删除后不可恢复。`)) return;
+  try {
+    const r = await fetch(API + '/api/delete/' + it.id, { method: 'DELETE', headers: authHeaders() });
+    const d = await r.json();
+    if (!d.ok) return toast(d.error || '删除失败');
+    toast('已删除');
+    loadAll();
+  } catch { toast('网络错误'); }
+}
+
+$('toggleBtn').addEventListener('click', async () => {
+  try {
+    const r = await fetch(API + '/api/toggle', { method: 'POST', headers: authHeaders() });
+    const d = await r.json();
+    if (!d.ok) return toast(d.error || '操作失败');
+    closedState = d.closed;
+    toast(d.closed ? '已截止新报备,已报节目仍可修改' : '已重新开放报备');
+    loadAll();
+  } catch { toast('网络错误'); }
+});
+
+$('reloadBtn').addEventListener('click', () => loadAll());
+$('logoutBtn').addEventListener('click', () => {
+  sessionStorage.removeItem('mj21_pwd'); sessionStorage.removeItem('mj21_who');
+  location.reload();
+});
+
+// ---- 导出 CSV ----
+$('exportBtn').addEventListener('click', () => {
+  const valid = items.filter(i => !i.banned);
+  if (!valid.length) return toast('没有可导出的数据');
+  const esc = s => '"' + String(s ?? '').replace(/"/g, '""') + '"';
+  const head = ['提交时间', '节目名称', '类型', '表演者学号', '人数', '时长(分钟)', '是否有素材', '素材说明', '道具需求', '备注'];
+  const rows = valid.map(i => [
+    new Date(i.createdAt).toLocaleString('zh-CN'), i.title,
+    i.type === '其他' ? `其他-${i.typeOther}` : i.type,
+    i.performers.join('/'), i.performers.length, i.duration,
+    i.hasMaterial ? '有' : '无', i.materialDetail, i.props, i.note,
+  ].map(esc).join(','));
+  const blob = new Blob(['﻿' + head.map(esc).join(',') + '\n' + rows.join('\n')], { type: 'text/csv;charset=utf-8' });
+  const a = document.createElement('a');
+  const p = n => String(n).padStart(2, '0');
+  const d = new Date();
+  a.href = URL.createObjectURL(blob);
+  a.download = `节目报备-${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}.csv`;
+  a.click();
+  URL.revokeObjectURL(a.href);
+  toast('CSV 已导出(已排除驳回项)');
+});
+
+// ---- 复制配置 JSON(给主平台用) ----
+$('jsonBtn').addEventListener('click', async () => {
+  const valid = items.filter(i => !i.banned);
+  if (!valid.length) return toast('没有可复制的内容');
+  const out = valid.map(i => ({
+    title: i.title,
+    type: i.type === '其他' ? i.typeOther : i.type,
+    performers: i.performers,
+    duration: i.duration,
+    material: i.hasMaterial ? i.materialDetail : null,
+    props: i.props || null,
+    note: i.note || null,
+  }));
+  try {
+    await navigator.clipboard.writeText(JSON.stringify(out, null, 2));
+    toast('JSON 已复制到剪贴板');
+  } catch { toast('复制失败,请检查浏览器权限'); }
+});
+
+// ---- 日志 ----
+async function loadLog() {
+  try {
+    const r = await fetch(API + '/api/log', { headers: authHeaders() });
+    const d = await r.json();
+    const box = $('logList');
+    if (!d.items || !d.items.length) { box.innerHTML = '<div>暂无记录</div>'; return; }
+    box.innerHTML = '';
+    d.items.forEach(l => {
+      const div = document.createElement('div');
+      const t = document.createTextNode(`${fmtTime(l.at)}  `);
+      const w = document.createElement('span'); w.className = 'who'; w.textContent = l.admin;
+      const rest = document.createTextNode(`  ${l.action}${l.detail ? '「' + l.detail + '」' : ''}`);
+      div.appendChild(t); div.appendChild(w); div.appendChild(rest);
+      box.appendChild(div);
+    });
+  } catch { /* 静默 */ }
+}
+
+// ---- 已登录则直接进 ----
+if (PWD && WHO) {
+  loadAll(true).then(ok => {
+    if (ok) { $('login').style.display = 'none'; $('dash').style.display = 'block'; }
+  });
+}
+</script>
+</body>
+</html>
