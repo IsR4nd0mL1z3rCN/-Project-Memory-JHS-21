@@ -4,3 +4,356 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>控制器 · A Page of Memory</title>
+<style>
+  :root {
+    --gold: #e8b84b;
+    --gold-soft: rgba(232, 184, 75, .16);
+    --red: #e0655f;
+    --green: #6fbf73;
+    --bg: #0b1020;
+    --card: rgba(255, 255, 255, .05);
+    --line: rgba(255, 255, 255, .13);
+    --text: #eef1f8;
+    --text-dim: #9aa3b8;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    background: radial-gradient(1000px 700px at 50% -10%, #1b2440 0%, var(--bg) 60%) fixed;
+    color: var(--text);
+    font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+    min-height: 100vh; user-select: none;
+  }
+  .wrap { max-width: 480px; margin: 0 auto; padding: 24px 16px 48px; }
+
+  h1 { font-size: 18px; letter-spacing: .2em; text-align: center; margin-bottom: 4px; }
+  .tip { text-align: center; color: var(--text-dim); font-size: 12px; margin-bottom: 20px; }
+
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 18px; margin-bottom: 14px; }
+
+  #joinRow { display: flex; gap: 10px; }
+  #code {
+    flex: 1; background: rgba(0,0,0,.28); border: 1px solid var(--line); border-radius: 10px;
+    color: var(--text); font-size: 22px; font-family: inherit; text-align: center;
+    letter-spacing: .4em; padding: 10px; outline: none;
+  }
+  #code:focus { border-color: var(--gold); }
+  #joinBtn {
+    border: none; border-radius: 10px; padding: 0 22px; cursor: pointer;
+    background: linear-gradient(135deg, #f0c766, #dfa538); color: #201503;
+    font-size: 15px; font-weight: 600; font-family: inherit;
+  }
+  #joinBtn:disabled { opacity: .45; }
+  #status { margin-top: 12px; text-align: center; font-size: 13px; color: var(--text-dim); }
+  .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; margin-right: 6px; background: #666; }
+  .dot.on { background: var(--green); box-shadow: 0 0 8px var(--green); }
+
+  #now { text-align: center; margin-bottom: 14px; }
+  #nowCh { font-size: 12px; color: var(--gold); letter-spacing: .3em; margin-bottom: 4px; }
+  #nowTitle { font-size: 22px; font-weight: 600; }
+  #nowMode { font-size: 12px; color: var(--text-dim); margin-top: 4px; }
+
+  .big-btn {
+    width: 100%; border: none; border-radius: 14px; cursor: pointer; font-family: inherit;
+    padding: 22px 0; font-size: 21px; font-weight: 600; letter-spacing: .25em; text-indent: .25em;
+    background: linear-gradient(135deg, #f0c766, #dfa538); color: #201503; margin-bottom: 12px;
+  }
+  .big-btn:active { transform: scale(.98); }
+  .row { display: flex; gap: 10px; }
+  .btn {
+    flex: 1; background: none; border: 1px solid var(--line); color: var(--text);
+    border-radius: 12px; padding: 14px 0; font-size: 15px; cursor: pointer; font-family: inherit;
+  }
+  .btn:active { border-color: var(--gold); color: var(--gold); }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 14px; }
+  .chip {
+    border: 1px solid var(--line); border-radius: 99px; padding: 8px 16px;
+    font-size: 13px; color: var(--text-dim); cursor: pointer;
+  }
+  .chip:active { border-color: var(--gold); color: var(--gold); }
+  .sec-t { font-size: 12px; color: var(--text-dim); text-align: center; margin-top: 16px; }
+
+  /* 页面跳转列表 */
+  #sceneList { display: flex; flex-direction: column; gap: 8px; max-height: 280px; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+  .pg { display: flex; align-items: center; gap: 10px; border: 1px solid var(--line); border-radius: 10px;
+        padding: 10px 12px; cursor: pointer; font-size: 14px; }
+  .pg:active { border-color: var(--gold); }
+  .pg.cur { border-color: var(--gold); background: var(--gold-soft); }
+  .pg .no { color: var(--text-dim); font-size: 12px; width: 30px; flex: none; }
+  .pg .t { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .pg .ch-tag { flex: none; margin-left: auto; font-size: 11px; color: var(--gold);
+                border: 1px solid rgba(232,184,75,.4); border-radius: 99px; padding: 1px 8px; }
+
+  /* 调参 */
+  .tune-row { margin-bottom: 14px; }
+  .tune-head { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 4px; }
+  .tune-head b { color: var(--gold); font-weight: 600; }
+  input[type=range] { width: 100%; accent-color: var(--gold); height: 28px; background: transparent; }
+  #note { text-align: center; font-size: 12px; min-height: 16px; margin-top: 10px; color: var(--green); }
+  #note.err { color: var(--red); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>舞台控制器</h1>
+  <p class="tip">输入主舞台右上角显示的 4 位翻页码</p>
+
+  <div class="card">
+    <div id="joinRow">
+      <input id="code" inputmode="numeric" maxlength="4" placeholder="0000">
+      <button id="joinBtn">连接</button>
+    </div>
+    <div id="status"><span class="dot" id="dot"></span><span id="statusText">未连接</span></div>
+  </div>
+
+  <div id="panel">
+    <div class="card">
+      <div id="now">
+        <div id="nowCh">—</div>
+        <div id="nowTitle">等待状态…</div>
+        <div id="nowMode">—</div>
+      </div>
+      <button class="big-btn" id="nextBtn">下一页</button>
+      <div class="row">
+        <button class="btn" id="prevBtn">上一页</button>
+        <button class="btn" id="fsBtn">主屏全屏</button>
+      </div>
+      <div class="sec-t">跳转到章节</div>
+      <div class="chips">
+        <div class="chip" data-ch="暖场">暖场</div>
+        <div class="chip" data-ch="开场">开场</div>
+        <div class="chip" data-ch="节目">节目</div>
+        <div class="chip" data-ch="游戏">游戏</div>
+        <div class="chip" data-ch="结尾">结尾</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="sec-t" style="margin-top:0;margin-bottom:12px">页面跳转(自动同步主舞台节目单)</div>
+      <div id="sceneList"></div>
+    </div>
+
+    <div class="card">
+      <div class="sec-t" style="margin-top:0;margin-bottom:14px">实时调参(拖动立即生效)</div>
+      <div id="tuneBody"></div>
+      <div class="row">
+        <button class="btn" id="resetBtn">恢复默认</button>
+        <button class="btn" id="saveBtn">存为默认</button>
+      </div>
+      <div id="note"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+if (sessionStorage.getItem('mj21_gate') !== '1') location.replace('/index.html?to=main/controller/');
+
+const $ = id => document.getElementById(id);
+let pc = null, dc = null, joined = false;
+let offerTimer = null, candTimer = null, joinTimeout = null, noteTimer = null;
+
+// 与主舞台 TUNE 一一对应;def = 内置默认值
+const TUNE_DEFS = [
+  { key: 'snowCount', label: '雪花数量',       min: 0, max: 500,  step: 10,  unit: '',   def: 90 },
+  { key: 'snowSpeed', label: '雪花下落速度',   min: 0, max: 5,    step: 0.1, unit: '×',  def: 1 },
+  { key: 'transMs',   label: '转场时长',       min: 0, max: 2000, step: 50,  unit: ' ms', def: 650 },
+  { key: 'transBlur', label: '转场模糊',       min: 0, max: 30,   step: 1,   unit: ' px', def: 8 },
+  { key: 'autoDelay', label: '自动页额外停留', min: 0, max: 5,    step: 0.1, unit: ' s',  def: 1 },
+];
+
+function setStatus(on, text, err) {
+  $('dot').className = 'dot' + (on ? ' on' : '');
+  const t = $('statusText');
+  t.textContent = text;
+  t.style.color = err ? 'var(--red)' : '';
+}
+function setJoined(v) { joined = v; $('joinBtn').disabled = v; }
+function note(text, err) {
+  const n = $('note');
+  n.textContent = text || '';
+  n.className = err ? 'err' : '';
+  clearTimeout(noteTimer);
+  if (text) noteTimer = setTimeout(() => { n.textContent = ''; n.className = ''; }, 3000);
+}
+function clearTimers() {
+  clearInterval(offerTimer); clearInterval(candTimer); clearTimeout(joinTimeout);
+  offerTimer = candTimer = joinTimeout = null;
+}
+function teardown() {
+  clearTimers();
+  if (pc) { try { pc.close(); } catch {} pc = null; }
+  dc = null;
+}
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
+}
+function send(o) { if (dc && dc.readyState === 'open') dc.send(JSON.stringify(o)); }
+
+async function join() {
+  const code = $('code').value.trim();
+  if (!/^\d{4}$/.test(code)) { setStatus(false, '请输入 4 位数字翻页码', true); return; }
+  if (joined) return;
+  setJoined(true);
+  teardown();                       // 清掉旧连接和旧定时器
+  setStatus(false, '正在连接…');
+  $('panel').style.display = 'none';
+
+  const myPc = new RTCPeerConnection({ iceServers: [
+    { urls: ['stun:stun.l.google.com:19302'] },
+    { urls: ['stun:stun.miwifi.com:3478'] },
+    { urls: ['stun:stun.qq.com:3478'] },
+  ]});
+  pc = myPc;
+  myPc.onicecandidate = e => {
+    if (e.candidate) fetch('/api/rtc/cand', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ code, role: 'ctrl', cand: e.candidate.toJSON() }) }).catch(() => {});
+  };
+  myPc.ondatachannel = e => {
+    const ch = e.channel;
+    dc = ch;
+    ch.onopen = () => {
+      clearTimeout(joinTimeout);
+      setStatus(true, '已连接');
+      $('panel').style.display = 'block';
+    };
+    ch.onclose = () => {
+      if (dc !== ch) return;        // 旧连接的回调,忽略
+      clearTimers();
+      dc = null;
+      setJoined(false);
+      $('panel').style.display = 'none';
+      setStatus(false, '已断开 — 若主舞台刚重开,请用大屏右上角的新翻页码重新连接', true);
+    };
+    ch.onmessage = ev => { let m; try { m = JSON.parse(ev.data); } catch { return; } onMsg(m); };
+  };
+
+  // 30 秒等不到 offer = 码错了或主舞台没开
+  joinTimeout = setTimeout(() => {
+    if (dc && dc.readyState === 'open') return;
+    clearTimers(); setJoined(false);
+    setStatus(false, '连接超时:没找到主舞台,核对翻页码后重试', true);
+  }, 30000);
+
+  offerTimer = setInterval(async () => {
+    try {
+      const r = await (await fetch(`/api/rtc?code=${code}&want=offer`)).json();
+      if (!r.found) return;
+      clearInterval(offerTimer); offerTimer = null;
+      await myPc.setRemoteDescription({ type: 'offer', sdp: r.sdp });
+      const ans = await myPc.createAnswer();
+      await myPc.setLocalDescription(ans);
+      await fetch('/api/rtc/answer', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ code, sdp: ans.sdp }) });
+      candTimer = setInterval(async () => {
+        try {
+          const c = await (await fetch(`/api/rtc/cand?code=${code}&from=host`)).json();
+          (c.items || []).forEach(x => myPc.addIceCandidate(x).catch(() => {}));
+        } catch {}
+      }, 1000);
+    } catch {}
+  }, 700);
+}
+
+function onMsg(m) {
+  if (m.type === 'state') {
+    $('nowCh').textContent = m.ch + ' · ' + (m.i + 1) + '/' + m.n;
+    $('nowTitle').textContent = m.title;
+    $('nowMode').textContent = m.mode === 'auto' ? '自动播放中' : '等待手动翻页';
+    document.querySelectorAll('.pg').forEach(b => b.classList.toggle('cur', +b.dataset.i === m.i));
+  } else if (m.type === 'scenes') {
+    buildSceneList(m.items || []);
+  } else if (m.type === 'tune_all') {
+    applyTune(m.values || {});
+  }
+}
+
+function buildSceneList(items) {
+  const box = $('sceneList');
+  box.innerHTML = '';
+  items.forEach(it => {
+    const b = document.createElement('div');
+    b.className = 'pg';
+    b.dataset.i = it.i;
+    b.innerHTML = `<span class="no">${String(it.i + 1).padStart(2, '0')}</span>` +
+                  `<span class="t">${escapeHtml(it.title)}</span>` +
+                  `<span class="ch-tag">${escapeHtml(it.ch)}</span>`;
+    b.addEventListener('click', () => send({ type: 'goto', i: it.i }));
+    box.appendChild(b);
+  });
+}
+
+function setTuneLabel(def, v) {
+  $('tv_' + def.key).textContent = (def.step < 1 ? (+v).toFixed(1) : v) + def.unit;
+}
+function buildTune() {
+  const box = $('tuneBody');
+  TUNE_DEFS.forEach(def => {
+    const row = document.createElement('div');
+    row.className = 'tune-row';
+    row.innerHTML = `<div class="tune-head"><span>${def.label}</span><b id="tv_${def.key}"></b></div>` +
+      `<input type="range" id="tl_${def.key}" min="${def.min}" max="${def.max}" step="${def.step}">`;
+    box.appendChild(row);
+    const input = row.querySelector('input');
+    input.value = def.def;
+    input.addEventListener('input', () => {
+      const v = parseFloat(input.value);
+      setTuneLabel(def, v);
+      send({ type: 'tune', key: def.key, value: v });
+    });
+    setTuneLabel(def, def.def);
+  });
+}
+function applyTune(values) {
+  TUNE_DEFS.forEach(def => {
+    if (!(def.key in values)) return;
+    const input = $('tl_' + def.key);
+    if (!input) return;
+    input.value = values[def.key];
+    setTuneLabel(def, parseFloat(input.value));
+  });
+}
+
+$('joinBtn').addEventListener('click', join);
+$('code').addEventListener('keydown', e => { if (e.key === 'Enter') join(); });
+$('nextBtn').addEventListener('click', () => send({ type: 'next' }));
+$('prevBtn').addEventListener('click', () => send({ type: 'prev' }));
+$('fsBtn').addEventListener('click', () => send({ type: 'fs' }));
+document.querySelectorAll('.chip').forEach(c => {
+  c.addEventListener('click', () => send({ type: 'chapter', ch: c.dataset.ch }));
+});
+$('resetBtn').addEventListener('click', () => {
+  TUNE_DEFS.forEach(def => {
+    const input = $('tl_' + def.key);
+    input.value = def.def;
+    setTuneLabel(def, def.def);
+    send({ type: 'tune', key: def.key, value: def.def });
+  });
+  note('已恢复内置默认值');
+});
+$('saveBtn').addEventListener('click', async () => {
+  let pass = sessionStorage.getItem('mj21_admin');
+  if (!pass) {
+    pass = prompt('输入管理员密码(保存默认值需要,与报备系统管理端相同):');
+    if (!pass) return;
+  }
+  const values = {};
+  TUNE_DEFS.forEach(def => values[def.key] = parseFloat($('tl_' + def.key).value));
+  try {
+    const r = await (await fetch('/api/tune', { method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + pass },
+      body: JSON.stringify({ values }) })).json();
+    if (r.ok) { sessionStorage.setItem('mj21_admin', pass); note('已保存为默认值,主舞台刷新后仍生效'); }
+    else { sessionStorage.removeItem('mj21_admin'); note('保存失败:' + (r.error || '密码错误'), true); }
+  } catch { note('保存失败:网络错误', true); }
+});
+
+// 键盘也能翻页(空格/→ 下一页,← 上一页)
+addEventListener('keydown', e => {
+  if (e.code === 'Space' || e.code === 'ArrowRight') { e.preventDefault(); send({ type: 'next' }); }
+  else if (e.code === 'ArrowLeft') send({ type: 'prev' });
+});
+
+buildTune();
+</script>
+</body>
+</html>
