@@ -80,7 +80,7 @@ h1.title::after{right:-6px;}
 .hud{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:16px;flex-wrap:wrap;}
 .hud .big{font-family:'Saira','Phigros',monospace,sans-serif;font-size:clamp(36px,6vw,54px);line-height:1;color:var(--cyan);}
 .hud .big.danger{color:var(--bad);animation:pulse .5s infinite alternate;}
-@keyframes pulse{from{opacity:1}to{opacity:.55}}
+@keyframes pulse{from{opacity:1;text-shadow:0 0 24px currentColor}to{opacity:.3;text-shadow:0 0 4px transparent}}
 .hud .meta{color:var(--dim);font-size:15px;text-align:right;}
 .hud .meta b{color:var(--gold);font-size:20px;font-family:'Saira','Phigros',sans-serif;}
 .player-tag{display:inline-block;background:var(--panel);border:1px solid var(--line);margin-bottom:14px;
@@ -100,9 +100,13 @@ h1.title::after{right:-6px;}
 
 /* ---- 数字网格：平行四边形按钮 ---- */
 .nums{display:grid;grid-template-columns:repeat(5,1fr);gap:16px;margin:8px 0 18px;}
-.num{aspect-ratio:1.6/1;border:1px solid var(--line);background:rgba(20,17,41,.85);
-  color:var(--text);font-size:clamp(20px,3.4vw,30px);cursor:pointer;
-  transform:skewX(var(--skew));transition:border-color .15s ease,box-shadow .15s ease,background .15s ease,color .15s;}
+.num{aspect-ratio:1.6/1;border:1px solid rgba(255,255,255,.16);
+  background:linear-gradient(155deg,rgba(40,33,82,.92),rgba(16,13,36,.94));
+  color:var(--text);font-size:clamp(20px,3.4vw,30px);cursor:pointer;letter-spacing:.04em;
+  transform:skewX(var(--skew));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 6px 16px rgba(0,0,0,.4);
+  transition:border-color .15s ease,box-shadow .15s ease,background .15s ease,color .15s,transform .1s ease;}
+.num:not(.off):active{transform:skewX(var(--skew)) scale(.93);}
 .num span{display:block;transform:skewX(calc(var(--skew) * -1));}
 .num:hover:not(.off){border-color:var(--pink);color:var(--pink);
   box-shadow:0 0 18px rgba(255,77,141,.35),inset 0 0 18px rgba(255,77,141,.12);}
@@ -110,10 +114,11 @@ h1.title::after{right:-6px;}
   box-shadow:0 0 12px rgba(111,227,165,.16),inset 0 0 14px rgba(111,227,165,.08);}
 .num.off span{text-decoration:line-through;}
 .num.target{border-color:var(--cyan);box-shadow:0 0 18px rgba(63,216,255,.4);color:var(--cyan);}
-.num.bomb-flash{animation:bombInvert .5s ease forwards;}
+.num.bomb-flash{animation:bombInvert .6s cubic-bezier(.2,.8,.3,1) forwards;}
 @keyframes bombInvert{
-  0%{background:rgba(20,17,41,.85);color:var(--text);box-shadow:none;}
-  100%{background:#e02626;color:#fff;border-color:#ff8484;box-shadow:0 0 26px rgba(255,60,60,.75);}
+  0%{background:rgba(20,17,41,.85);color:var(--text);box-shadow:none;transform:skewX(var(--skew)) scale(1);}
+  35%{transform:skewX(var(--skew)) scale(1.18);}
+  100%{background:#e02626;color:#fff;border-color:#ff8484;box-shadow:0 0 30px rgba(255,60,60,.8);transform:skewX(var(--skew)) scale(1);}
 }
 .turn-info{color:var(--dim);font-size:14px;}
 .turn-info b{color:var(--cyan);font-size:18px;}
@@ -125,8 +130,9 @@ h1.title::after{right:-6px;}
 .bomb-num{font-size:clamp(60px,12vw,110px);color:var(--bad);
   text-shadow:0 0 30px rgba(255,82,82,.6);margin:6px 0 18px;}
 .lists{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;margin-bottom:20px;}
-.list{flex:1;min-width:240px;background:var(--panel);border:1px solid var(--line);
-  clip-path:polygon(4% 0,100% 0,96% 100%,0 100%);padding:20px 28px;text-align:left;}
+.list{flex:1;min-width:240px;background:rgba(16,13,36,.5);border:1px solid var(--line);
+  clip-path:polygon(4% 0,100% 0,96% 100%,0 100%);padding:20px 28px;text-align:left;
+  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);}
 .list h3{font-size:15px;margin-bottom:10px;letter-spacing:.12em;}
 .list.winners h3{color:var(--gold);}
 .list.punished h3{color:var(--bad);}
@@ -140,6 +146,29 @@ h1.title::after{right:-6px;}
 .rank td{color:var(--text);}
 .rank td.slowest{color:var(--bad);font-weight:700;}
 
+/* ---- 新结算页 ---- */
+#scr-result{position:relative;}
+.watermark{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  pointer-events:none;z-index:0;font-size:clamp(90px,21vw,330px);font-weight:700;font-style:italic;
+  letter-spacing:.02em;opacity:0;transform:rotate(-6deg);white-space:nowrap;}
+.watermark.show{opacity:.55;transition:opacity .9s ease;}
+.watermark.wm-win{color:var(--cyan);}
+.watermark.wm-fail{color:var(--bad);}
+.result-status,.lists,.actions{position:relative;z-index:1;}
+.result-status{margin-bottom:12px;}
+.result-reason{font-size:clamp(34px,6vw,58px);}
+.result-info{color:var(--dim);font-size:clamp(15px,2.2vw,19px);letter-spacing:.06em;margin-top:12px;}
+.result-info b{color:var(--cyan);font-size:1.15em;}
+.result-summary{color:var(--dim);font-size:14px;margin-bottom:20px;}
+.lists .list{opacity:0;transform:translateY(14px);transition:opacity .5s ease,transform .5s ease;}
+.lists .list.show{opacity:1;transform:none;}
+.list table{width:100%;border-collapse:collapse;font-size:14px;}
+.list th,.list td{padding:8px 10px;border-bottom:1px solid var(--line);color:var(--dim);text-align:left;}
+.list th{letter-spacing:.08em;font-weight:400;}
+.list td{color:var(--text);}
+.list td.slowest{color:var(--bad);font-weight:700;}
+.pick-bomb{color:var(--bad);font-weight:700;}
+
 /* 失败闪屏：全红 0.1s → 红渐变到黑（约 2s）→ 1s 淡入结算 */
 #flash{position:fixed;inset:0;z-index:60;pointer-events:none;opacity:0;background:#e02626;}
 #flash.go{animation:failFlash 3.1s linear forwards;}
@@ -147,6 +176,20 @@ h1.title::after{right:-6px;}
   0%,3.2%{opacity:1;background:#e02626;}   /* 0~0.1s 纯红 */
   67.5%{opacity:1;background:#050408;}     /* 0.1s~2.1s 红色平滑渐变褪为纯黑 */
   100%{opacity:0;background:#050408;}      /* 2.1s~3.1s 淡入结算 */
+}
+
+/* 开局倒计时：巨号斜体数字弹出 */
+#count{position:fixed;inset:0;z-index:55;display:none;align-items:center;justify-content:center;
+  background:rgba(8,7,20,.82);pointer-events:none;}
+#count .cap{font-size:15px;letter-spacing:.5em;color:var(--dim);margin-bottom:18px;text-indent:.5em;}
+#count.active{display:flex;}
+#count .n{font-size:clamp(120px,26vw,300px);font-weight:700;font-style:italic;color:var(--cyan);
+  text-shadow:0 0 60px rgba(63,216,255,.55);transform:skewX(var(--skew));}
+#count .n.pop{animation:countPop .74s cubic-bezier(.2,.8,.3,1) both;}
+@keyframes countPop{
+  0%{opacity:0;transform:skewX(var(--skew)) scale(1.7);}
+  30%{opacity:1;}
+  100%{opacity:.92;transform:skewX(var(--skew)) scale(1);}
 }
 
 .shake{animation:shake .5s;}
@@ -167,9 +210,10 @@ h1.title::after{right:-6px;}
 .demo-caption.swap{opacity:0;transform:translateY(10px);}
 .demo-caption b{color:var(--gold);}
 .demo-caption .bad{color:var(--bad);}
-.demo-nums{max-width:560px;margin:0 auto 20px;}
-.demo-nums .num{transition:border-color .5s ease,background .5s ease,color .5s ease,box-shadow .5s ease;}
-.demo-nums .num.roulette{border-color:var(--gold);color:var(--gold);box-shadow:0 0 16px rgba(255,211,77,.45);}
+.demo-nums{max-width:560px;margin:0 auto 20px;transition:opacity .38s ease,transform .38s ease;}
+.demo-nums.fade{opacity:0;transform:translateY(12px) scale(.96);}
+.demo-nums .num{transition:border-color .5s ease,background .5s ease,color .5s ease,box-shadow .5s ease,transform .16s ease;}
+.demo-nums .num.roulette{border-color:var(--gold);color:var(--gold);box-shadow:0 0 16px rgba(255,211,77,.45);transform:skewX(var(--skew)) scale(1.07);}
 .demo-nums .num.landed{border-color:var(--gold);box-shadow:0 0 22px rgba(255,211,77,.6);}
 .demo-input{display:flex;gap:14px;justify-content:center;margin-bottom:22px;min-height:74px;}
 .demo-input .d{width:60px;height:74px;display:flex;align-items:center;justify-content:center;
@@ -183,6 +227,10 @@ h1.title::after{right:-6px;}
 .demo-tag{display:inline-block;margin-bottom:16px;font-size:14px;color:var(--dim);
   clip-path:polygon(8% 0,100% 0,92% 100%,0 100%);background:var(--panel);border:1px solid var(--line);padding:8px 26px;}
 .demo-tag b{color:var(--gold);}
+/* 演示里的 NEXT ROUND 按钮：呼吸高光提示 */
+#demo-next{margin-top:6px;}
+#demo-next.glow{animation:btnGlow .9s ease-in-out infinite alternate;}
+@keyframes btnGlow{from{filter:brightness(1);transform:translateY(0);}to{filter:brightness(1.45);transform:translateY(-4px);}}
 </style>
 </head>
 <body>
@@ -237,6 +285,8 @@ h1.title::after{right:-6px;}
 </svg>
 <div class="frame"><i></i><i></i></div>
 <div id="flash"></div>
+<!-- 开局倒计时 3·2·1 -->
+<div id="count"><div class="cap">COUNTDOWN</div><div class="n"></div></div>
 <div id="app">
 
   <!-- 设置 -->
@@ -248,7 +298,7 @@ h1.title::after{right:-6px;}
         <button class="btn ghost" id="btn-howto"><span>TUTORIAL</span></button>
       </div>
     </div>
-    <div style="margin-top:20px;"><button class="btn ghost" id="btn-ctrl">⚙ 控制器</button></div>
+    <div style="margin-top:20px;"><button class="btn ghost" id="btn-ctrl">SETTINGS</button></div>
     <div class="sub" id="cfg-summary" style="margin-top:12px;font-size:13px;"></div>
   </div>
 
@@ -256,36 +306,43 @@ h1.title::after{right:-6px;}
   <div class="screen" id="scr-game">
     <div class="hud">
       <div>
-        <div style="font-size:12px;color:var(--dim);letter-spacing:.2em;margin-bottom:4px;">剩余时间</div>
+        <div style="font-size:12px;color:var(--dim);letter-spacing:.2em;margin-bottom:4px;">TIME LEFT</div>
         <div class="big" id="hud-time">60.0</div>
       </div>
       <div class="meta">
-        <div>已安全 <b id="hud-safe">0</b> 人</div>
-        <div style="margin-top:4px;">当前玩家已耗 <b id="hud-elapsed">0.0</b> 秒</div>
+        <div>Safe players: <b id="hud-safe">0</b> </div>
+        <div style="margin-top:4px;">Current player playtime:<b id="hud-elapsed">0.0</b> sec.</div>
       </div>
     </div>
-    <div class="player-tag">轮到 <b id="hud-player">第 1</b> 位玩家</div>
+    <div class="player-tag" id="hud-tag">轮到 <b id="hud-player">第 1</b> 位玩家</div>
     <div class="input-wrap">
       <div class="input-display" id="input-box">
         <div class="d"><span id="digit1">·</span></div>
         <div class="d"><span id="digit2">·</span></div>
       </div>
       <div class="input-msg" id="input-msg"></div>
-      <div class="input-hintline">用键盘输入范围 <b id="hud-range2" style="color:var(--cyan)">--</b> 内的两位数，输满自动确认</div>
+      <div class="input-hintline">TYPE A 2-DIGIT NUMBER IN <b id="hud-range2" style="color:var(--cyan)">--</b> · AUTO-CONFIRMS</div>
     </div>
     <div class="nums" id="nums"></div>
-    <div class="turn-info">本轮数字范围：<b id="hud-range">--</b>　炸弹藏在其中，谁也不知道</div>
   </div>
 
   <!-- 结果 -->
   <div class="screen" id="scr-result">
-    <div class="result-title boom" id="res-title">炸弹爆炸！</div>
-    <div class="bomb-num" id="res-bomb">?</div>
-    <div class="lists" id="res-lists"></div>
-    <div class="rank" id="res-rank"></div>
+    <div class="watermark" id="res-wm"></div>
+    <div class="result-status" id="res-status"></div>
+    <div class="lists" id="res-panels">
+      <div class="list" id="panel-time"></div>
+      <div class="list" id="panel-picks"></div>
+    </div>
+    <!-- 决赛轮：追加显示第一轮成绩 -->
+    <div class="lists" id="res-panels-prev" style="display:none;">
+      <div class="list" id="panel-time-prev"></div>
+      <div class="list" id="panel-picks-prev"></div>
+    </div>
     <div class="actions">
-      <button class="btn" id="btn-again"><span>再 来 一 局</span></button>
-      <button class="btn ghost" id="btn-back">返回设置</button>
+      <button class="btn" id="btn-again"><span>PLAY AGAIN</span></button>
+      <button class="btn" id="btn-next"><span>NEXT ROUND</span></button>
+      <button class="btn ghost" id="btn-back">MAIN PAGE</button>
     </div>
   </div>
 
@@ -294,12 +351,14 @@ h1.title::after{right:-6px;}
 <!-- 控制器 -->
 <div class="demo" id="ctrl">
   <div class="demo-inner" style="max-width:540px;">
-    <div class="demo-caption" style="min-height:auto;margin-bottom:22px;">⚙ 控制器 · 参数调整</div>
+    <div class="demo-caption" style="min-height:auto;margin-bottom:22px;">⚙ VAULT SETTINGS</div>
     <div class="panel" style="margin:0 auto 24px;">
-      <div class="row"><label>玩家人数</label><input id="cfg-players" type="number" value="10" min="2" max="14"></div>
-      <div class="row"><label>总限时（秒）</label><input id="cfg-time" type="number" value="60" min="10" max="300"></div>
+      <div class="row"><label>PLAYERS</label><input id="cfg-players" type="number" value="10" min="2" max="14"></div>
+      <div class="row"><label>TIME LIMIT</label><input id="cfg-time" type="number" value="30" min="10" max="300"></div>
+      <div class="row"><label>PLAYERS(FINAL)</label><input id="cfg-fplayers" type="number" value="3" min="2" max="12"></div>
+	<div class="row"><label>TIME LIMIT(FINAL)</label><input id="cfg-fcount" type="number" value="6" min="3" max="20"></div>
     </div>
-    <button class="btn ghost" id="ctrl-close">保 存 并 关 闭</button>
+    <button class="btn ghost" id="ctrl-close">SAVE AND CLOSE</button>
   </div>
 </div>
 
@@ -310,8 +369,9 @@ h1.title::after{right:-6px;}
     <div class="demo-caption" id="demo-cap"></div>
     <div class="nums demo-nums" id="demo-nums"></div>
     <div class="demo-input" id="demo-input"></div>
-    <div class="demo-tag">演示中 · 轮到 <b id="demo-player">第 1</b> 位玩家</div>
-    <div><button class="btn ghost" id="demo-skip">跳过说明</button></div>
+    <div class="demo-tag" id="demo-tag">演示中 · 轮到 <b id="demo-player">第 1</b> 位玩家</div>
+    <div><button class="btn" id="demo-next" style="display:none;"><span>NEXT ROUND</span></button></div>
+    <div style="margin-top:14px;"><button class="btn ghost" id="demo-skip">跳过说明</button></div>
   </div>
 </div>
 
@@ -327,13 +387,26 @@ h1.title::after{right:-6px;}
     $(id).classList.add('active');
   }
 
-  function newGame(){
-    S.players = Math.max(2, Math.min(14, parseInt($('cfg-players').value)||10));
-    S.total   = Math.max(10, Math.min(300, parseInt($('cfg-time').value)||60));
-    S.count   = 15;
-    S.start   = 10 + Math.floor(Math.random()*75);
+  function newGame(round){
+    S.round   = round || 1;
+    if(S.round === 2){
+      // 决赛轮：5 个连续两位数 · 3 人 · 1 炸弹
+      const r1p = Math.max(2, Math.min(14, parseInt($('cfg-players').value)||10));
+      S.players = Math.max(2, Math.min(12, parseInt($('cfg-fplayers').value)||3));
+      if(S.players >= r1p) S.players = Math.max(2, r1p - 1);   // 约束：R2 < R1
+      S.total   = Math.max(10, Math.min(300, parseInt($('cfg-time').value)||60));
+      S.count   = Math.max(S.players + 1, Math.min(20, parseInt($('cfg-fcount').value)||5));
+      S.start   = 10 + Math.floor(Math.random()*(91 - S.count));
+    }else{
+      S.players = Math.max(2, Math.min(14, parseInt($('cfg-players').value)||10));
+      S.total   = Math.max(10, Math.min(300, parseInt($('cfg-time').value)||60));
+      S.count   = 15;
+      S.start   = 10 + Math.floor(Math.random()*75);
+    }
     S.bomb    = Math.floor(Math.random()*S.count);
     S.picked  = [];
+    S.picks   = [];      // 每人输入的数字（下标）
+    S.leftover = 0;      // 结束时剩余时间
     S.times   = [];
     S.current = 0;
     S.turnStart = 0;
@@ -342,9 +415,36 @@ h1.title::after{right:-6px;}
     renderBuf();
     buildNums();
     show('scr-game');
-    S.deadline = performance.now() + S.total*1000;
-    S.turnStart = S.deadline - S.total*1000;
-    requestAnimationFrame(tick);
+    $('hud-time').textContent = S.total.toFixed(1);
+    S.over = true;                        // 倒计时期间锁定输入
+    startCountdown(()=>{
+      S.over = false;
+      S.deadline = performance.now() + S.total*1000;
+      S.turnStart = S.deadline - S.total*1000;
+      requestAnimationFrame(tick);
+    });
+  }
+  
+  // 3·2·1 倒计时，结束后回调真正开局
+  function startCountdown(done){
+    const box = $('count'), n = box.querySelector('.n');
+    const nums = ['3','2','1'];
+    let i = 0;
+    box.classList.add('active');
+    const step = () => {
+      if(i >= nums.length){
+        box.classList.remove('active');
+        setTimeout(done, 250);
+        return;
+      }
+      n.textContent = nums[i];
+      n.classList.remove('pop');
+      void n.offsetWidth;
+      n.classList.add('pop');
+      i++;
+      setTimeout(step, 780);
+    };
+    step();
   }
 
   function buildNums(){
@@ -356,14 +456,16 @@ h1.title::after{right:-6px;}
       b.onclick = ()=>pick(i,b);
       box.appendChild(b);
     }
-    $('hud-range').textContent = S.start + ' ~ ' + (S.start+S.count-1);
     $('hud-range2').textContent = S.start + ' ~ ' + (S.start+S.count-1);
     $('hud-safe').textContent = '0';
     $('hud-time').classList.remove('danger');
     updatePlayer();
   }
 
-  function updatePlayer(){ $('hud-player').textContent = '第 ' + (S.current+1); }
+  function updatePlayer(){
+    $('hud-tag').innerHTML = (S.round===2 ? 'FINAL · ' : '') +
+	"Player <b id=\"hud-player\">" + (S.current+1) + "</b>'s turn";
+  }
 
   function tick(){
     if(S.over) return;
@@ -427,6 +529,7 @@ h1.title::after{right:-6px;}
     if(S.over) return;
     const now = performance.now();
     S.times[S.current] = (now - S.turnStart)/1000;
+    S.picks[S.current] = i;
     S.picked.push(i);
     btn.classList.remove('target');
     btn.classList.add('off');
@@ -447,6 +550,7 @@ h1.title::after{right:-6px;}
 
   function boom(){
     S.over = true;
+    S.leftover = (S.deadline - performance.now())/1000;
     failFlash();
     finish('hit');
   }
@@ -455,45 +559,100 @@ h1.title::after{right:-6px;}
     S.over = true;
     const now = performance.now();
     S.times[S.current] = (now - S.turnStart)/1000;
+    S.leftover = 0;
     failFlash();
     finish('timeout');
   }
 
-  function allClear(){ S.over = true; finish('clear'); }
+  function allClear(){
+    S.over = true;
+    S.leftover = (S.deadline - performance.now())/1000;
+    finish('clear');
+  }
+
+  function fmt(t){ // Phigros 式时间：m:ss.mmm
+    const m = Math.floor(Math.max(0,t)/60);
+    const s = Math.max(0,t) - m*60;
+    return m + ':' + s.toFixed(3).padStart(6,'0');
+  }
+
+  // 根据一轮的数据生成 TIME LIST / NUM SELECTIONS 两块面板 HTML
+  function buildPanels(d, label){
+    let winners = [];
+    const slowest = d.times.indexOf(Math.max(...d.times));
+    if(d.mode==='clear'){
+      winners = d.times.map((_,i)=>'PLAYER '+(i+1));
+    }else{
+      for(let i=0;i<d.cur;i++) winners.push('PLAYER '+(i+1));
+      if(d.mode==='timeout' && slowest < d.cur) winners = winners.filter((_,i)=>i!==slowest);
+    }
+    const timeRows = d.times.map((t,i)=>({i,t})).sort((a,b)=>b.t-a.t)
+      .map((r,k)=>'<tr><td>'+(k+1)+'</td><td>PLAYER '+(r.i+1)+'</td>'+
+        '<td class="'+(r.i===slowest&&d.mode!=="clear"?"slowest":"")+'">'+fmt(r.t)+'</td>'+
+        '<td>'+(winners.includes('PLAYER '+(r.i+1))?'🏆':(r.i===slowest&&d.mode!=='clear'?'💣':'—'))+'</td></tr>').join('');
+    const timeHtml = '<h3>⏱ '+(label?label+' · ':'')+'TIME LIST</h3><table><tr><th>#</th><th>PLAYER</th><th>TIME</th><th>RESULT</th></tr>'+timeRows+'</table>';
+    const pickRows = d.times.map((_,i)=>{
+      const p = d.picks[i];
+      const v = (p===undefined)
+        ? '<span style="color:var(--dim)">—</span>'
+        : '<span class="'+(p===d.bomb?'pick-bomb':'')+'">'+(d.start+p)+'</span>';
+      return '<tr><td>PLAYER '+(i+1)+'</td><td>'+v+'</td></tr>';
+    }).join('');
+    const picksHtml = '<h3>🔢 '+(label?label+' · ':'')+'NUM SELECTIONS</h3><table><tr><th>PLAYER</th><th>NUMBER</th></tr>'+pickRows+'</table>';
+    return {timeHtml, picksHtml};
+  }
 
   function finish(mode){
+    S.lastMode = mode;      // NEXT ROUND 时用于快照第一轮
     setTimeout(()=>{
-      let winners = [], punished = null;
-      const slowest = S.times.indexOf(Math.max(...S.times));
-      if(mode==='clear'){
-        winners = S.times.map((_,i)=>'第 '+(i+1)+' 位玩家');
+      // 只有第 1 轮结束才能进决赛轮；决赛轮结束后只能回首页
+      $('btn-next').style.display = (S.round===1 && mode==='clear') ? '' : 'none';
+      const bombNum = S.start + S.bomb;
+      const roundTag = (S.round===2 && S.prevRound) ? '<div class="result-summary">FINAL · BOTH ROUNDS</div>' : '';
+      const infoLine = '<div class="result-info">BOMB <b>'+bombNum+'</b> · TIME LEFT <b>'+fmt(S.leftover)+'</b></div>';
+
+      // 状态区统一结构：顶部 SUCCESS / FAILED → BOMB · TIME LEFT
+      $('res-status').innerHTML = (mode==='clear'
+        ? '<div class="result-title win">SUCCESS</div>'
+        : '<div class="result-title boom">FAILED</div>') + roundTag + infoLine;
+
+      // 背景水印大字：SUCCESS 蓝 / FAILED 红，斜体 ~55% 不透明度
+      const wm = $('res-wm');
+      wm.classList.remove('show','wm-win','wm-fail');
+      wm.textContent = mode==='clear' ? 'SUCCESS' : 'FAILED';
+      wm.classList.add(mode==='clear' ? 'wm-win' : 'wm-fail');
+
+      // 本轮面板（决赛轮标注 ROUND 2 · FINAL）
+      const cur = buildPanels({times:S.times, picks:S.picks, start:S.start, bomb:S.bomb, cur:S.current, mode},
+        S.round===2 ? 'ROUND 2 · FINAL' : '');
+      $('panel-time').innerHTML = cur.timeHtml;
+      $('panel-picks').innerHTML = cur.picksHtml;
+
+      // 决赛轮：追加第一轮成绩
+      const prevBox = $('res-panels-prev');
+      const prevPanels = [$('panel-time-prev'), $('panel-picks-prev')];
+      prevPanels.forEach(p=>p.classList.remove('show'));
+      if(S.round===2 && S.prevRound){
+        const prev = buildPanels(S.prevRound, 'ROUND 1');
+        $('panel-time-prev').innerHTML = prev.timeHtml;
+        $('panel-picks-prev').innerHTML = prev.picksHtml;
+        prevBox.style.display = '';
       }else{
-        for(let i=0;i<S.current;i++) winners.push('第 '+(i+1)+' 位玩家');
-        if(mode==='hit'){
-          punished = '第 '+(S.current+1)+' 位玩家';
-        }else{
-          punished = '第 '+(slowest+1)+' 位玩家（全场最慢 '+S.times[slowest].toFixed(1)+'s）';
-          if(slowest < S.current) winners = winners.filter((_,i)=>i!==slowest);
-        }
+        prevBox.style.display = 'none';
       }
-      const title = $('res-title');
-      if(mode==='clear'){ title.textContent='全员逃脱！'; title.className='result-title win'; }
-      else if(mode==='timeout'){ title.textContent='超时引爆炸弹！'; title.className='result-title boom'; }
-      else { title.textContent='炸弹爆炸！'; title.className='result-title boom'; }
-      $('res-bomb').textContent = S.start + S.bomb;
 
-      $('res-lists').innerHTML =
-        '<div class="list winners"><h3>🏆 获奖（'+winners.length+' 人）</h3><ul>'+
-        (winners.length?winners.map(w=>'<li>'+w+'</li>').join(''):'<li class="none">无</li>')+'</ul></div>'+
-        '<div class="list punished"><h3>💣 受罚</h3><ul>'+
-        (punished?'<li>'+punished+'</li>':'<li class="none">无</li>')+'</ul></div>';
-
-      const rows = S.times.map((t,i)=>({i,t})).sort((a,b)=>b.t-a.t)
-        .map((r,k)=>'<tr><td>'+(k+1)+'</td><td>第 '+(r.i+1)+' 位玩家</td>'+
-          '<td class="'+(r.i===slowest&&mode!=="clear"?"slowest":"")+'">'+r.t.toFixed(1)+' s</td>'+
-          '<td>'+(winners.includes('第 '+(r.i+1)+' 位玩家')?'🏆':(r.i===slowest&&mode!=='clear'?'💣':'—'))+'</td></tr>').join('');
-      $('res-rank').innerHTML = '<div class="list"><h3>⏱ 全员用时排行</h3><table><tr><th>#</th><th>玩家</th><th>耗时</th><th>结果</th></tr>'+rows+'</table></div>';
       show('scr-result');
+      requestAnimationFrame(()=>requestAnimationFrame(()=>$('res-wm').classList.add('show')));
+
+      // 面板入场：success 从左往右依次淡入；failure 直接显示
+      const panels = [$('panel-time'), $('panel-picks')].concat(
+        (S.round===2 && S.prevRound) ? prevPanels : []);
+      panels.forEach(p=>p.classList.remove('show'));
+      if(mode==='clear'){
+        panels.forEach((p,k)=>setTimeout(()=>p.classList.add('show'), 150+k*260));
+      }else{
+        panels.forEach(p=>p.classList.add('show'));
+      }
     }, mode==='clear' ? 300 : 2100);
   }
 
@@ -562,6 +721,26 @@ h1.title::after{right:-6px;}
     requestAnimationFrame(loop);
   }
 
+  function buildDemoGrid(n, start){
+    const dn = $('demo-nums'); dn.innerHTML='';
+    for(let i=0;i<n;i++){
+      const b = document.createElement('button');
+      b.className='num'; b.innerHTML='<span>'+(start+i)+'</span>';
+      dn.appendChild(b);
+    }
+  }
+
+  // 网格淡出 → 重置/换格 → 淡入，避免生硬跳变
+  async function demoFadeSwap(fn){
+    const grid = $('demo-nums');
+    grid.classList.add('fade');
+    await sleep(400); if(!alive()) return false;
+    fn();
+    grid.classList.remove('fade');
+    await sleep(420); if(!alive()) return false;
+    return true;
+  }
+
   function demoResetGrid(start){
     const btns = $('demo-nums').children;
     for(let i=0;i<btns.length;i++){
@@ -575,17 +754,17 @@ h1.title::after{right:-6px;}
   async function runDemo(){
     if(DEMO.on) return;
     DEMO.on = true;
-    const DSTART = 23;
-    const DBOMB  = 31 - DSTART;
+    const DSTART = 80;
+    const DBOMB  = 88 - DSTART;
+    const FSTART = 95;                    // 演示数字
+    const FBOMB  = 99 - FSTART;
 
-    const dn = $('demo-nums'); dn.innerHTML='';
-    for(let i=0;i<15;i++){
-      const b = document.createElement('button');
-      b.className='num'; b.innerHTML='<span>'+(DSTART+i)+'</span>';
-      dn.appendChild(b);
-    }
+    buildDemoGrid(15, DSTART); //(BlockNum,StartingNum)
     demoResetGrid(DSTART);
     $('demo-cap').textContent = '';
+    $('demo-tag').innerHTML = '演示中 · 轮到 <b id="demo-player">第 1</b> 位玩家';
+    $('demo-next').classList.remove('glow');
+    $('demo-next').style.display = 'none';
     $('demo').classList.add('active');
     demoTimerStart();
     await sleep(500); if(!alive()) return;
@@ -598,58 +777,103 @@ h1.title::after{right:-6px;}
     // ② 轮流输入，每个数字只能选一次
     if(!await say('② 每人输入一个数字，<b>每个数字只能选择一次</b>', 700)) return;
     $('demo-player').textContent = '第 1';
-    await demoTypeStr('24'); if(!alive()) return;
-    demoLock(24, DSTART);
+    await demoTypeStr('84'); if(!alive()) return;
+    demoLock(84, DSTART);
     await sleep(600); if(!alive()) return;
     $('demo-player').textContent = '第 2';
-    await demoTypeStr('30'); if(!alive()) return;
-    demoLock(30, DSTART);
+    await demoTypeStr('90'); if(!alive()) return;
+    demoLock(90, DSTART);
     await sleep(700); if(!alive()) return;
 
     // ③ 踩中炸弹 → 游戏结束，输入者受罚
     if(!await say('③ 如果输入<b class="bad">炸弹数</b>，游戏结束，输入炸弹数者接受惩罚', 700)) return;
     $('demo-player').textContent = '第 3';
-    await demoTypeStr('31'); if(!alive()) return;
-    const btns = $('demo-nums').children;
-    btns[DBOMB].classList.add('bomb-flash');
+    await demoTypeStr('88'); if(!alive()) return;
+    $('demo-nums').children[DBOMB].classList.add('bomb-flash');
     document.querySelector('.demo-inner').classList.add('shake');
-    await sleep(600); if(!alive()) return;
+    await sleep(680); if(!alive()) return;
     document.querySelector('.demo-inner').classList.remove('shake');
-    if(!await say('💥 <span class="bad">游戏结束！</span>这位玩家接受惩罚', 1700)) return;
+    if(!await say('💥 <span class="bad">游戏结束！</span>这位玩家接受惩罚', 1600)) return;
 
-    // ④ 超时 → 用时最长者受罚
-    demoResetGrid(DSTART);
+    // ④ 超时 → 用时最长者受罚（网格淡出淡入重置）
     if(!await say('④ 如果<b>超时</b>，<b>用时最长</b>者接受惩罚', 800)) return;
+    if(!await demoFadeSwap(()=>demoResetGrid(DSTART))) return;
     DEMO.speed = 9;                       // 演示加速走完总限时
     await sleep(DEMO.t/9*1000 + 400); if(!alive()) return;
     $('demo').classList.add('boom');
     await sleep(650); if(!alive()) return;
     $('demo').classList.remove('boom');
-    if(!await say('⏱ 时间到！炸弹超时爆炸，<b>用时最长</b>的人接受惩罚', 1900)) return;
+    if(!await say('⏱ 时间到！炸弹超时爆炸，<b>用时最长</b>的人接受惩罚', 1700)) return;
 
-    if(!await say('规则就这些，祝好运！🎉', 1300)) return;
+    // ⑤ NEXT ROUND → 决赛轮（新内容）：5 数字 · 3 人 · 1 炸弹
+    if(!await say('⑤ 如果<b>全员避开炸弹</b>（SUCCESS），结算页会出现 <b>NEXT ROUND</b>，可进入决赛轮', 800)) return;
+	if(!await demoFadeSwap(()=>demoResetGrid(DSTART))) return;   // 恢复满格，模拟 SUCCESS 后的结算页
+	const nb = $('demo-next');
+    nb.style.display = '';
+    nb.classList.add('glow');             // 按钮呼吸高光，提示可点击
+    await sleep(1500); if(!alive()) return;
+    nb.classList.remove('glow');
+    nb.style.display = 'none';
+    if(!await say('决赛轮：<b>5 个数字 · 3 位玩家 · 1 个炸弹</b>，规则不变', 800)) return;
+    if(!await demoFadeSwap(()=>{
+      buildDemoGrid(5, FSTART);
+      $('demo-tag').innerHTML = '决赛轮 · 演示中 · 轮到 <b id="demo-player">第 1</b> 位玩家';
+    })) return;
+    await demoTypeStr('95'); if(!alive()) return;
+    demoLock(95, FSTART);
+    await sleep(600); if(!alive()) return;
+    $('demo-player').textContent = '第 2';
+    await demoTypeStr('99'); if(!alive()) return;
+    $('demo-nums').children[FBOMB].classList.add('bomb-flash');
+    document.querySelector('.demo-inner').classList.add('shake');
+    await sleep(680); if(!alive()) return;
+    document.querySelector('.demo-inner').classList.remove('shake');
+    if(!await say('💥 <b class="bad">决赛轮结束！</b>之后无法再进行下一轮，只能回到首页', 1800)) return;
+
+    if(!await say('规则就这些，祝好运！🎉', 1200)) return;
     closeDemo();
   }
 
   function closeDemo(){
     DEMO.on = false;
     $('demo').classList.remove('active','boom');
+    $('demo-next').classList.remove('glow');
+    $('demo-next').style.display = 'none';
     document.querySelector('.demo-inner').classList.remove('shake');
   }
 
-  function refreshSummary(){
-    $('cfg-summary').textContent = '当前设置：' + (parseInt($('cfg-players').value)||10) +
-      ' 人 · 总限时 ' + (parseInt($('cfg-time').value)||60) + ' 秒';
+    function refreshSummary(){
+    const p  = Math.max(2, Math.min(14, parseInt($('cfg-players').value)||10));
+    const fp = Math.min(parseInt($('cfg-fplayers').value)||3, p - 1);
+    $('cfg-summary').textContent = '当前设置：' + p +
+      ' 人 · 总限时 ' + (parseInt($('cfg-time').value)||60) + ' 秒 · 决赛轮 ' +
+      Math.max(2, fp) + ' 人 / ' + (parseInt($('cfg-fcount').value)||5) + ' 数字';
   }
 
-  $('btn-start').onclick = newGame;
-  $('btn-again').onclick = newGame;
+  $('btn-start').onclick = ()=>newGame(1);
+  $('btn-again').onclick = ()=>{ S.prevRound = null; newGame(1); };
+  $('btn-next').onclick  = ()=>{
+    // 进入决赛轮前快照第一轮成绩，供决赛轮结算页一并展示
+    S.prevRound = {
+      times:[...S.times], picks:[...S.picks],
+      start:S.start, bomb:S.bomb,
+      leftover:S.leftover, cur:S.current, mode:S.lastMode
+    };
+    newGame(2);
+  };
   $('btn-back').onclick  = ()=>show('scr-setup');
   $('btn-howto').onclick = runDemo;
   $('demo-skip').onclick = closeDemo;
   $('btn-ctrl').onclick  = ()=>$('ctrl').classList.add('active');
-  $('ctrl-close').onclick = ()=>{ $('ctrl').classList.remove('active'); refreshSummary(); };
-  refreshSummary();
+    $('ctrl-close').onclick = ()=>{
+    const p  = Math.max(2, Math.min(14, parseInt($('cfg-players').value)||10));
+    let   fp = Math.max(2, Math.min(12, parseInt($('cfg-fplayers').value)||3));
+    if(fp >= p) fp = Math.max(2, p - 1);      // R1 人数必须大于 R2
+    $('cfg-players').value = p;
+    $('cfg-fplayers').value = fp;
+    $('ctrl').classList.remove('active');
+    refreshSummary();
+  };
 
   /* ---- F1 风格标题轮换：旧字符从左至右淡出 → 新字符从左至右淡入 ---- */
   function buildSpans(el, text){
@@ -657,7 +881,7 @@ h1.title::after{right:-6px;}
     const spans = [];
     for(const ch of text){
       const s = document.createElement('span');
-      s.textContent = ch === ' ' ? ' ' : ch;
+      s.textContent = ch === ' ' ? ' ' : ch;
       s.style.display = 'inline-block';
       s.style.transition = 'opacity .18s ease, transform .18s ease';
       el.appendChild(s);
