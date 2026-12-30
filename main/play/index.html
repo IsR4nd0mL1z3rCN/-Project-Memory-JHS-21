@@ -155,8 +155,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
 // ============================================================
 let SCENES = [
   { mode: 'auto', loop: true, dur: 9000, bg: 0, kicker: '2026 → 2027', title: '元旦联欢会', sub: '即将开始 · 敬请期待' },
-  { mode: 'auto', loop: true, dur: 9000, bg: 1, kicker: 'A PAGE OF MEMORY', title: '节目筹备中', sub: '把你的期待留到今晚' },
-  { mode: 'auto', type: 'video', bg: 0, src: '', title: '开场视频', note: '占位:给本页填 src(支持 zip:media/xx.mp4)' },
+  { mode: 'auto', type: 'video', bg: 0, src: '', title: '开场视频', note: '可选项:不填 src 会自动跳过本页' },
   { mode: 'auto', dur: 6000, bg: 0, kicker: '2027', title: '元旦联欢会', sub: '正式开始' },
   { mode: 'manual', bg: 2, kicker: '节目一', title: '奶龙AI短片', sub: '负责人:李鼎良 · 表演:____(待填)', note: '' },
   { mode: 'manual', bg: 2, kicker: '节目二', title: '《新·狼》', sub: '舞台剧 · 01陈浩宇 15石镓齐 28陈芊妤 33汲欣然 36刘雨昕 44周奕含', note: '负责人:李鼎良 · 约 15 分钟 · 音效页:空格播/停 ←→换条',
@@ -292,6 +291,7 @@ function mount(s) {
   videoEl = layer.querySelector('video');
   if (videoEl) {
     videoEl.addEventListener('ended', next);
+    videoEl.addEventListener('error', () => { toast('视频加载失败,自动跳到下一页', true); next(); });
     const tryPlay = () => { videoEl.muted = false; videoEl.play().catch(() => {}); };
     addEventListener('pointerdown', tryPlay, { once: true });
     addEventListener('keydown', tryPlay, { once: true });
@@ -355,7 +355,18 @@ function next() {
   if (n !== cur) go(n);
 }
 function prev() { go(Math.max(cur - 1, 0)); }
-function go(i) { const from = cur; cur = i; render(i, from); }
+function go(i) {
+  // 可选项:无 src 的视频页(如开场视频)按翻页方向自动跳过
+  const dir = i >= cur ? 1 : -1;
+  let j = Math.max(0, Math.min(i, SCENES.length - 1));
+  while (SCENES[j].type === 'video' && !SCENES[j].src) {
+    const nj = j + dir;
+    if (nj < 0 || nj >= SCENES.length) break;
+    j = nj;
+  }
+  if (j !== i) toast('第 ' + (i + 1) + ' 页视频未提供 src,已自动跳过');
+  const from = cur; cur = j; render(j, from);
+}
 
 // —— 黑场(应急) ——
 let blackHold = false;
