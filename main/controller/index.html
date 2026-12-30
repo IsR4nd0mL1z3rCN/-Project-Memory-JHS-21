@@ -65,12 +65,6 @@
   }
   .btn:active { border-color: var(--gold); color: var(--gold); }
 
-  .chips { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 14px; }
-  .chip {
-    border: 1px solid var(--line); border-radius: 99px; padding: 8px 16px;
-    font-size: 13px; color: var(--text-dim); cursor: pointer;
-  }
-  .chip:active { border-color: var(--gold); color: var(--gold); }
   .sec-t { font-size: 12px; color: var(--text-dim); text-align: center; margin-top: 16px; }
 
   /* 页面跳转列表 */
@@ -117,14 +111,6 @@
       <div class="row">
         <button class="btn" id="prevBtn">上一页</button>
         <button class="btn" id="fsBtn">主屏全屏</button>
-      </div>
-      <div class="sec-t">跳转到章节</div>
-      <div class="chips">
-        <div class="chip" data-ch="暖场">暖场</div>
-        <div class="chip" data-ch="开场">开场</div>
-        <div class="chip" data-ch="节目">节目</div>
-        <div class="chip" data-ch="游戏">游戏</div>
-        <div class="chip" data-ch="结尾">结尾</div>
       </div>
     </div>
 
@@ -256,7 +242,7 @@ async function join() {
 
 function onMsg(m) {
   if (m.type === 'state') {
-    $('nowCh').textContent = m.ch + ' · ' + (m.i + 1) + '/' + m.n;
+    $('nowCh').textContent = (m.i + 1) + '/' + m.n;
     $('nowTitle').textContent = m.title;
     $('nowMode').textContent = m.mode === 'auto' ? '自动播放中' : '等待手动翻页';
     document.querySelectorAll('.pg').forEach(b => b.classList.toggle('cur', +b.dataset.i === m.i));
@@ -276,7 +262,7 @@ function buildSceneList(items) {
     b.dataset.i = it.i;
     b.innerHTML = `<span class="no">${String(it.i + 1).padStart(2, '0')}</span>` +
                   `<span class="t">${escapeHtml(it.title)}</span>` +
-                  `<span class="ch-tag">${escapeHtml(it.ch)}</span>`;
+                  (it.ch ? `<span class="ch-tag">${escapeHtml(it.ch)}</span>` : '');
     b.addEventListener('click', () => send({ type: 'goto', i: it.i }));
     box.appendChild(b);
   });
@@ -318,9 +304,6 @@ $('code').addEventListener('keydown', e => { if (e.key === 'Enter') join(); });
 $('nextBtn').addEventListener('click', () => send({ type: 'next' }));
 $('prevBtn').addEventListener('click', () => send({ type: 'prev' }));
 $('fsBtn').addEventListener('click', () => send({ type: 'fs' }));
-document.querySelectorAll('.chip').forEach(c => {
-  c.addEventListener('click', () => send({ type: 'chapter', ch: c.dataset.ch }));
-});
 $('resetBtn').addEventListener('click', () => {
   TUNE_DEFS.forEach(def => {
     const input = $('tl_' + def.key);

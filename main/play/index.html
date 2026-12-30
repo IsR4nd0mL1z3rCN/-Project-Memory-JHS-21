@@ -48,6 +48,13 @@
                   border: 1px solid rgba(232,184,75,.7); transform: translate(-50%, -50%) rotate(45deg); }
   .rule::after { content: ''; position: absolute; left: 50%; top: 50%; width: 7px; height: 7px;
                  background: var(--gold); transform: translate(-50%, -50%) rotate(45deg); }
+  .play-btn { display: inline-block; margin-top: 3.5vh; padding: 16px 62px; text-decoration: none;
+              background: linear-gradient(135deg, #fff3d0, #f0c766 55%, #d9a13a);
+              color: #201503; transform: skewX(-12deg);
+              font-size: clamp(18px, 2.2vw, 30px); font-weight: 700; letter-spacing: .3em; text-indent: .3em;
+              box-shadow: 0 6px 32px rgba(240,199,102,.45); border-radius: 2px; }
+  .play-btn span { display: inline-block; transform: skewX(12deg); }
+  .play-btn:active { transform: skewX(-12deg) scale(.96); }
   .ph { border: 1px dashed rgba(232,184,75,.5); border-radius: 18px; padding: 8vh 10vw; }
   .ph .mid { color: var(--gold); }
   video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #000; }
@@ -119,7 +126,7 @@
     <span id="roomCode"></span>
   </div>
 </div>
-<div id="hint">空格/→ 下一页 · ← 上一页 · F 全屏 · 数字键跳章 · L 载入节目包</div>
+<div id="hint">空格/→ 下一页 · ← 上一页 · F 全屏 · L 载入节目包</div>
 <div id="gateTip" style="display:none">正在校验访问权限…</div>
 
 <script>
@@ -139,25 +146,25 @@ if (sessionStorage.getItem('mj21_gate') !== '1') {
 // ============================================================
 let SCENES = [
   // —— 暖场(在本章内循环,直到你手动翻页)——
-  { ch: '暖场', mode: 'auto', loop: true, dur: 9000, bg: 0, kicker: '2026 → 2027', title: '元旦联欢会', sub: '即将开始 · 敬请期待' },
-  { ch: '暖场', mode: 'auto', loop: true, dur: 9000, bg: 1, kicker: 'A PAGE OF MEMORY', title: '节目筹备中', sub: '把你的期待留到今晚' },
+  { mode: 'auto', loop: true, dur: 9000, bg: 0, kicker: '2026 → 2027', title: '元旦联欢会', sub: '即将开始 · 敬请期待' },
+  { mode: 'auto', loop: true, dur: 9000, bg: 1, kicker: 'A PAGE OF MEMORY', title: '节目筹备中', sub: '把你的期待留到今晚' },
   // —— 开场 ——
-  { ch: '开场', mode: 'auto', type: 'video', bg: 0, src: '', title: '开场视频', note: '占位:在 SCENES 里给本页填 src(相对路径或 R2 地址)即自动播放,播完自动翻页' },
-  { ch: '开场', mode: 'auto', dur: 6000, bg: 0, kicker: '2027', title: '元旦联欢会', sub: '正式开始' },
+  { mode: 'auto', type: 'video', bg: 0, src: '', title: '开场视频', note: '占位:在 SCENES 里给本页填 src(相对路径或 R2 地址)即自动播放,播完自动翻页' },
+  { mode: 'auto', dur: 6000, bg: 0, kicker: '2027', title: '元旦联欢会', sub: '正式开始' },
   // —— 节目单 1-10(LiDL=07李鼎良已填为负责人;R4L 待确认后改;开演前把 ____ 填上)——
-  { ch: '节目', mode: 'manual', bg: 2, kicker: '节目一', title: '奶龙', sub: '负责人:李鼎良 · 表演:____(待填)', note: '' },
-  { ch: '节目', mode: 'manual', bg: 2, kicker: '节目二', title: '《新·狼》', sub: '舞台剧 · 01陈浩宇 15石镓齐 28陈芊妤 33汲欣然 36刘雨昕 44周奕含', note: '负责人:李鼎良 · 约 15 分钟' },
-  { ch: '节目', mode: 'manual', bg: 3, kicker: '节目三', title: '街舞', sub: '舞蹈 · 06柯伟昊', note: '负责人:R4L' },
-  { ch: '节目', mode: 'manual', bg: 2, kicker: '节目四', title: '橘子酸', sub: '歌曲 · 15石镓齐 28陈芊妤 33汲欣然', note: '负责人:李鼎良 · 约 3 分钟' },
-  { ch: '游戏', mode: 'manual', bg: 3, kicker: '互动一', title: 'NUM BOMB · 数字炸弹', sub: '负责人:R4L · 参与:____(待填)', note: '规则:____(待填)' },
-  { ch: '节目', mode: 'manual', bg: 2, kicker: '节目五', title: 'AI 短片', sub: '23包可寒 · 约 8 分钟', note: '负责人:R4L' },
-  { ch: '节目', mode: 'manual', bg: 3, kicker: '节目六', title: '钢琴', sub: '乐器演奏 · 42杨卓尔 · 约 8 分钟', note: '负责人:李鼎良' },
-  { ch: '节目', mode: 'manual', bg: 2, kicker: '节目七', title: '天建国', sub: '负责人:李鼎良 · 表演:____(待填)', note: '' },
-  { ch: '游戏', mode: 'manual', bg: 3, kicker: '互动二', title: '抢椅子', sub: 'BGM: Mad Piano Party · R4L', note: '人数/规则:____(待填)' },
-  { ch: '游戏', mode: 'manual', bg: 3, kicker: '互动三', title: '剥水果', sub: '负责人:R4L · 参与:____(待填)', note: '规则:____(待填)' },
+  { mode: 'manual', bg: 2, kicker: '节目一', title: '奶龙', sub: '负责人:李鼎良 · 表演:____(待填)', note: '' },
+  { mode: 'manual', bg: 2, kicker: '节目二', title: '《新·狼》', sub: '舞台剧 · 01陈浩宇 15石镓齐 28陈芊妤 33汲欣然 36刘雨昕 44周奕含', note: '负责人:李鼎良 · 约 15 分钟' },
+  { mode: 'manual', bg: 3, kicker: '节目三', title: '街舞', sub: '舞蹈 · 06柯伟昊', note: '负责人:R4L' },
+  { mode: 'manual', bg: 2, kicker: '节目四', title: '橘子酸', sub: '歌曲 · 15石镓齐 28陈芊妤 33汲欣然', note: '负责人:李鼎良 · 约 3 分钟' },
+  { mode: 'manual', bg: 3, kicker: '互动一', title: 'NUM BOMB · 数字炸弹', sub: '负责人:R4L · 参与:____(待填)', note: '规则:____(待填)', link: '/main/play/数字炸弹.html' },
+  { mode: 'manual', bg: 2, kicker: '节目五', title: 'AI 短片', sub: '23包可寒 · 约 8 分钟', note: '负责人:R4L' },
+  { mode: 'manual', bg: 3, kicker: '节目六', title: '钢琴', sub: '乐器演奏 · 42杨卓尔 · 约 8 分钟', note: '负责人:李鼎良' },
+  { mode: 'manual', bg: 2, kicker: '节目七', title: '天建国', sub: '负责人:李鼎良 · 表演:____(待填)', note: '' },
+  { mode: 'manual', bg: 3, kicker: '互动二', title: '抢椅子', sub: 'BGM: Mad Piano Party · R4L', note: '人数/规则:____(待填)' },
+  { mode: 'manual', bg: 3, kicker: '互动三', title: '剥水果', sub: '负责人:R4L · 参与:____(待填)', note: '规则:____(待填)' },
   // —— 结尾 ——
-  { ch: '结尾', mode: 'auto', dur: 8000, bg: 1, kicker: '致谢', title: '感谢每一位表演者', sub: '也感谢在场的每一个你' },
-  { ch: '结尾', mode: 'auto', dur: 12000, bg: 0, kicker: 'A PAGE OF MEMORY', title: '我们,明年见', sub: '2027 · 新年快乐' },
+  { mode: 'auto', dur: 8000, bg: 1, kicker: '致谢', title: '感谢每一位表演者', sub: '也感谢在场的每一个你' },
+  { mode: 'auto', dur: 12000, bg: 0, kicker: 'A PAGE OF MEMORY', title: '我们,明年见', sub: '2027 · 新年快乐' },
 ];
 
 // 可调参数(调参台会实时改这些值)
@@ -242,6 +249,7 @@ function sceneHTML(s) {
     ${s.kicker ? `<div class="kicker">${s.kicker}</div>` : ''}
     <div class="${s.title.length > 12 ? 'mid' : 'big'}">${s.title}</div>
     <div class="rule"></div>
+    ${s.link ? `<a class="play-btn" href="${s.link}"><span>▶ PLAY</span></a>` : ''}
     ${s.sub ? `<div class="small">${s.sub}</div>` : ''}
     ${s.note ? `<div class="note">${s.note}</div>` : ''}
   </div>`;
@@ -275,7 +283,7 @@ function render(i) {
     .onfinish = () => { old.style.visibility = 'hidden'; old.innerHTML = ''; };
   showingA = !showingA;
 
-  document.getElementById('hudLeft').textContent = `${s.ch} · 第 ${i + 1}/${SCENES.length} 页`;
+  document.getElementById('hudLeft').textContent = `第 ${i + 1}/${SCENES.length} 页`;
   schedule(s);
   celebrate();
   broadcastState(i);
@@ -294,8 +302,10 @@ function next() {
   const s = SCENES[cur];
   let n;
   if (s && s.loop) {
-    const idxs = SCENES.map((x, i) => x.ch === s.ch ? i : -1).filter(i => i >= 0);
-    n = idxs[(idxs.indexOf(cur) + 1) % idxs.length];
+    let a = cur, b = cur;
+    while (a > 0 && SCENES[a - 1].loop) a--;
+    while (b < SCENES.length - 1 && SCENES[b + 1].loop) b++;
+    n = cur < b ? cur + 1 : a;
   } else n = Math.min(cur + 1, SCENES.length - 1);
   if (n !== cur) go(n);
 }
@@ -307,18 +317,13 @@ addEventListener('keydown', e => {
   if (e.code === 'Space' || e.code === 'ArrowRight') { e.preventDefault(); next(); }
   else if (e.code === 'ArrowLeft') prev();
   else if (e.code === 'KeyF') document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(() => {});
-  else if (/^Digit[1-5]$/.test(e.code)) {
-    const chs = ['暖场', '开场', '节目', '游戏', '结尾'];
-    const t = SCENES.findIndex(s => s.ch === chs[+e.code.slice(5) - 1]);
-    if (t >= 0) go(t);
-  }
   else if (e.code === 'KeyL') pickZip();
 });
 
 // —— 状态广播给所有已连接的辅助端(控制器 + 调参台) ——
 function broadcastState(i) {
   const s = SCENES[i];
-  const msg = JSON.stringify({ type: 'state', i, n: SCENES.length, ch: s.ch, title: s.title, mode: s.mode });
+  const msg = JSON.stringify({ type: 'state', i, n: SCENES.length, title: s.title, mode: s.mode });
   conns.forEach(c => { if (c.dc && c.dc.readyState === 'open') c.dc.send(msg); });
 }
 </script>
@@ -393,7 +398,7 @@ async function applyZip(files) {
 }
 
 function pushProgram() {
-  const msg = JSON.stringify({ type: 'scenes', items: SCENES.map((s, i) => ({ i, ch: s.ch, title: s.title, mode: s.mode })) });
+  const msg = JSON.stringify({ type: 'scenes', items: SCENES.map((s, i) => ({ i, title: s.title, mode: s.mode })) });
   conns.forEach(c => { if (c.dc && c.dc.readyState === 'open') c.dc.send(msg); });
   if (cur >= 0) broadcastState(cur);
 }
@@ -420,7 +425,7 @@ function handleCmd(m) {
     const t = SCENES.findIndex(s => s.ch === m.ch);
     if (t >= 0) go(t);
   } else if (m.type === 'req_scenes') {
-    const msg = JSON.stringify({ type: 'scenes', items: SCENES.map((s, i) => ({ i, ch: s.ch, title: s.title, mode: s.mode })) });
+    const msg = JSON.stringify({ type: 'scenes', items: SCENES.map((s, i) => ({ i, title: s.title, mode: s.mode })) });
     conns.forEach(c => { if (c.dc && c.dc.readyState === 'open') c.dc.send(msg); });
   } else if (m.type === 'fs') {
     document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(() => {});

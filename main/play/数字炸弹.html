@@ -231,9 +231,13 @@ h1.title::after{right:-6px;}
 #demo-next{margin-top:6px;}
 #demo-next.glow{animation:btnGlow .9s ease-in-out infinite alternate;}
 @keyframes btnGlow{from{filter:brightness(1);transform:translateY(0);}to{filter:brightness(1.45);transform:translateY(-4px);}}
+#ret-btn{position:fixed;top:16px;left:16px;z-index:999;display:inline-block;padding:10px 26px;text-decoration:none;transform:skewX(-12deg);background:rgba(20,17,41,.88);border:1.5px solid var(--cyan);color:var(--cyan);font-family:'Saira','Phigros',system-ui,sans-serif;font-size:15px;font-weight:700;letter-spacing:.22em;text-indent:.22em;box-shadow:0 0 18px rgba(63,216,255,.35);}
+#ret-btn span{display:inline-block;transform:skewX(12deg);}
+#ret-btn:hover{background:var(--cyan);color:#0a0918;}
 </style>
 </head>
 <body>
+<a id="ret-btn" href="/main/play/"><span>&#8592; RETURN</span></a>
 <!-- osu! 风格背景层（胶囊 · 全屏散布版） -->
 <svg class="osu-bg" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
   <defs>
