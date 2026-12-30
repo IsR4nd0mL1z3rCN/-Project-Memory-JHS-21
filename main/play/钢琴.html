@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>钢琴演奏 · A Page of Memory</title>
+<style>
+  :root { --cyan:#3fd8ff; --gold:#ffd34d; --bg:#0a0918; --panel:#141129; --line:rgba(255,255,255,.12);
+          --text:#f4f2ff; --dim:#8f8ab8; }
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; user-select:none; }
+  body { background: radial-gradient(1200px 800px at 50% -10%, #221a4d 0%, var(--bg) 60%);
+         color: var(--text); font-family:'Saira','PingFang SC','Microsoft YaHei',system-ui,sans-serif;
+         min-height:100vh; display:flex; align-items:center; justify-content:center; overflow:hidden; }
+  .wrap { width: min(880px, 92vw); position: relative; z-index: 2; }
+  .title { font-size: clamp(30px,5vw,54px); font-weight:700; letter-spacing:.12em; transform: skewX(-8deg); }
+  .title em { font-style:normal; color: var(--gold); }
+  .sub { color: var(--dim); letter-spacing:.3em; font-size: 13px; margin: 8px 0 34px; }
+  .track { display:flex; align-items:center; gap: 18px; background: var(--panel); border:1px solid var(--line);
+           border-left:4px solid transparent; padding: 18px 22px; margin-bottom: 14px; cursor:pointer;
+           transform: skewX(-8deg); transition: border-color .2s, background .2s; }
+  .track > * { transform: skewX(8deg); }
+  .track:hover { border-color: rgba(63,216,255,.5); }
+  .track.now { border-left-color: var(--cyan); background: #1a1740; box-shadow: 0 0 26px rgba(63,216,255,.16); }
+  .track.noaudio { opacity:.6; }
+  .no { font-size: 22px; font-weight:700; color: var(--dim); width: 34px; }
+  .track.now .no { color: var(--cyan); }
+  .name { flex:1; font-size: clamp(15px,2.1vw,21px); letter-spacing:.05em; }
+  .badge { font-size:12px; color: var(--dim); letter-spacing:.2em; white-space:nowrap; }
+  .track.now .badge { color: var(--cyan); }
+  .eq { display:none; gap:3px; align-items:flex-end; height:18px; }
+  .track.now.playing .eq { display:flex; }
+  .eq i { width:3px; background: var(--cyan); animation: eq .8s ease-in-out infinite; }
+  .eq i:nth-child(2){animation-delay:.15s} .eq i:nth-child(3){animation-delay:.3s} .eq i:nth-child(4){animation-delay:.45s}
+  @keyframes eq { 0%,100%{height:5px} 50%{height:18px} }
+  .bar { margin-top: 26px; }
+  .prog { height:5px; background: rgba(255,255,255,.1); border-radius:3px; overflow:hidden; }
+  .prog i { display:block; height:100%; width:0%; background: linear-gradient(90deg, var(--cyan), var(--gold)); transition: width .2s linear; }
+  .time { display:flex; justify-content:space-between; color: var(--dim); font-size:12px; margin-top:6px; font-family: Consolas, monospace; }
+  .ops { margin-top: 22px; display:flex; gap:12px; }
+  .btn { font-family:inherit; font-size:14px; letter-spacing:.2em; padding:10px 22px; background:none;
+         border:1px solid var(--line); color:var(--text); cursor:pointer; transform: skewX(-8deg); }
+  .btn span { display:inline-block; transform: skewX(8deg); }
+  .btn:hover { border-color: var(--cyan); color: var(--cyan); }
+  #ret { position: fixed; top:16px; left:16px; z-index: 20; padding:10px 24px; text-decoration:none;
+         transform:skewX(-12deg); background:rgba(20,17,41,.9); border:1.5px solid var(--cyan); color:var(--cyan);
+         font-size:14px; font-weight:700; letter-spacing:.22em; }
+  #ret span { display:inline-block; transform:skewX(12deg); }
+  #ret:hover { background: var(--cyan); color:#0a0918; }
+  #black2 { position:fixed; inset:0; background:#000; z-index:30; pointer-events:none; opacity:1; transition: opacity 1s ease; }
+  #tip { color:#5c5787; font-size:12px; margin-top:18px; letter-spacing:.1em; }
+</style>
+</head>
+<body>
+<div id="black2"></div>
+<a id="ret" href="#"><span>&#8592; RETURN</span></a>
+<div class="wrap">
+  <div class="title">钢琴演奏 <em>PIANO RECITAL</em></div>
+  <div class="sub" id="who">42 杨卓尔 · 三首曲目 · 点击曲目切换</div>
+  <div id="tracks"></div>
+  <div class="bar">
+    <div class="prog"><i id="prog"></i></div>
+    <div class="time"><span id="t1">0:00</span><span id="t2">0:00</span></div>
+  </div>
+  <div class="ops">
+    <button class="btn" id="b-play"><span>⏸ 暂停</span></button>
+    <button class="btn" id="b-stop"><span>■ 停止</span></button>
+    <button class="btn" id="b-again"><span>↻ 从头</span></button>
+  </div>
+  <div id="tip">正在读取 program.zip …</div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const wait = ms => new Promise(r => setTimeout(r, ms));
+
+const DEFAULT_TRACKS = [
+  { name: '《风暴交响曲》+音乐剧《海上钢琴师》节选', src: 'zip:media/piano1.mp3' },
+  { name: '《名侦探柯南》主题曲', src: 'zip:media/piano2.mp3' },
+  { name: '《藏海花·天葬·三日寂静》', src: 'zip:media/piano3.mp3' },
+];
+let TRACKS = DEFAULT_TRACKS.map(t => ({ ...t }));
+let pianoPage = 1;
+let MEDIA = {};
+const audio = new Audio();
+let curIdx = -1, playing = false;
+
+// —— zip 读取(与主舞台同套)——
+async function unzip(buf) {
+  const dv = new DataView(buf);
+  let eocd = -1;
+  for (let i = dv.byteLength - 22; i >= 0 && i >= dv.byteLength - 66000; i--) {
+    if (dv.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
+  }
+  if (eocd < 0) throw '不是 zip 文件';
+  const count = dv.getUint16(eocd + 10, true);
+  let p = dv.getUint32(eocd + 16, true);
+  const dec = new TextDecoder();
+  const files = {};
+  for (let n = 0; n < count; n++) {
+    if (dv.getUint32(p, true) !== 0x02014b50) break;
+    const method = dv.getUint16(p + 10, true);
+    const csize = dv.getUint32(p + 20, true);
+    const nlen = dv.getUint16(p + 28, true), elen = dv.getUint16(p + 30, true), clen = dv.getUint16(p + 32, true);
+    const lho = dv.getUint32(p + 42, true);
+    const name = dec.decode(new Uint8Array(buf, p + 46, nlen));
+    p += 46 + nlen + elen + clen;
+    if (name.endsWith('/')) continue;
+    const dataStart = lho + 30 + dv.getUint16(lho + 26, true) + dv.getUint16(lho + 28, true);
+    const raw = new Uint8Array(buf, dataStart, csize);
+    if (method === 0) files[name] = raw;
+    else if (method === 8) {
+      const ds = new DecompressionStream('deflate-raw');
+      files[name] = new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(ds)).arrayBuffer());
+    } else throw 'zip 压缩方式不支持';
+  }
+  return files;
+}
+
+function kindOf(name) {
+  if (/\.(mp3|wav|ogg|m4a|flac)$/i.test(name)) return 'audio';
+  if (/\.(mp4|webm|mov|m4v)$/i.test(name)) return 'video';
+  if (/\.(jpe?g|png|webp|gif|bmp)$/i.test(name)) return 'image';
+  return 'file';
+}
+
+function resolveSrc(src) {
+  if (!src || !src.startsWith('zip:')) return src || '';
+  const key = src.slice(4);
+  const hit = MEDIA[key] || MEDIA[key.split('/').pop()];
+  return hit ? hit.url : '';
+}
+
+// —— 曲目 UI ——
+function fmt(sec) {
+  sec = Math.max(0, Math.floor(sec || 0));
+  return Math.floor(sec / 60) + ':' + String(sec % 60).padStart(2, '0');
+}
+
+function renderTracks() {
+  const box = $('tracks');
+  box.innerHTML = '';
+  TRACKS.forEach((t, i) => {
+    const d = document.createElement('div');
+    d.className = 'track' + (i === curIdx ? ' now' : '') + (i === curIdx && playing ? ' playing' : '') + (t._url === null ? ' noaudio' : '');
+    d.innerHTML = `<div class="no">${String(i + 1).padStart(2, '0')}</div>` +
+      `<div class="name">${t.name}</div>` +
+      `<div class="eq"><i></i><i></i><i></i><i></i></div>` +
+      `<div class="badge">${i === curIdx ? (playing ? 'PLAYING' : 'PAUSED') : (t._url === null ? '无音频' : 'READY')}</div>`;
+    d.onclick = () => playTrack(i);
+    box.appendChild(d);
+  });
+}
+
+function refreshOps() {
+  $('b-play').querySelector('span').textContent = playing ? '⏸ 暂停' : '▶ 继续';
+}
+
+function playTrack(i) {
+  const t = TRACKS[i];
+  if (!t._url) { $('tip').textContent = '「' + t.name + '」没有音频文件:把对应 mp3 放进 zip 的 media/ 后按主舞台 L 重载'; return; }
+  curIdx = i;
+  audio.src = t._url;
+  audio.currentTime = 0;
+  playing = true;
+  audio.play().catch(() => { playing = false; $('tip').textContent = '播放失败:先用鼠标点一下页面'; });
+  renderTracks(); refreshOps();
+}
+
+audio.addEventListener('timeupdate', () => {
+  if (!audio.duration) return;
+  $('prog').style.width = (audio.currentTime / audio.duration * 100) + '%';
+  $('t1').textContent = fmt(audio.currentTime);
+  $('t2').textContent = fmt(audio.duration);
+});
+audio.addEventListener('ended', () => {
+  if (curIdx >= 0 && curIdx < TRACKS.length - 1) { playTrack(curIdx + 1); return; }
+  playing = false; renderTracks(); refreshOps();
+});
+
+$('b-play').onclick = () => {
+  if (curIdx < 0) { playTrack(0); return; }
+  if (playing) { audio.pause(); playing = false; }
+  else { audio.play().catch(() => {}); playing = true; }
+  renderTracks(); refreshOps();
+};
+$('b-stop').onclick = () => {
+  audio.pause(); audio.currentTime = 0; playing = false;
+  $('prog').style.width = '0%'; $('t1').textContent = '0:00';
+  renderTracks(); refreshOps();
+};
+$('b-again').onclick = () => {
+  if (curIdx < 0) { playTrack(0); return; }
+  audio.currentTime = 0; audio.play().catch(() => {}); playing = true;
+  renderTracks(); refreshOps();
+};
+
+// RETURN:黑场 1s 后回主舞台(直接回到钢琴那页)
+$('ret').onclick = e => {
+  e.preventDefault();
+  $('black2').style.opacity = '1';
+  setTimeout(() => { location.href = '/main/play/?page=' + pianoPage; }, 1050);
+};
+
+// —— 启动:读 program.zip,找 type==='piano' 的场景 ——
+(async function boot() {
+  let tip = '未找到 program.zip,使用内置曲目表(音频请放 zip 的 media/)';
+  try {
+    const r = await fetch('program.zip', { cache: 'no-store' });
+    if (r.ok) {
+      const files = await unzip(await r.arrayBuffer());
+      for (const [name, data] of Object.entries(files)) {
+        const entry = { url: URL.createObjectURL(new Blob([data])), kind: kindOf(name) };
+        MEDIA[name] = entry;
+        MEDIA[name.split('/').pop()] = entry;
+      }
+      const sj = files['scenes.json'];
+      if (sj) {
+        const arr = JSON.parse(new TextDecoder().decode(sj));
+        const idx = arr.findIndex(s => s.type === 'piano');
+        if (idx >= 0) {
+          pianoPage = idx + 1;
+          const sc = arr[idx];
+          if (Array.isArray(sc.tracks) && sc.tracks.length) TRACKS = sc.tracks.map(t => ({ ...t }));
+          if (sc.sub) $('who').textContent = sc.sub + ' · 点击曲目切换';
+          tip = '已从 program.zip 载入曲目(' + TRACKS.length + ' 首)';
+        }
+      }
+    }
+  } catch (e) { tip = 'program.zip 读取失败:' + e; }
+
+  TRACKS = TRACKS.map((t, i) => {
+    let url = resolveSrc(t.src);
+    if (!url) { // 兜底:找 pianoN / 钢琴N 命名的音频
+      const keys = Object.keys(MEDIA).filter(k => !k.includes('/') && MEDIA[k].kind === 'audio');
+      const hit = keys.find(k => new RegExp('(?:piano|钢琴)\\s*' + (i + 1), 'i').test(k));
+      if (hit) url = MEDIA[hit].url;
+    }
+    return { ...t, _url: url || null };
+  });
+
+  $('tip').textContent = tip;
+  renderTracks(); refreshOps();
+  setTimeout(() => { $('black2').style.opacity = '0'; }, 250);
+})();
+</script>
+</body>
+</html>

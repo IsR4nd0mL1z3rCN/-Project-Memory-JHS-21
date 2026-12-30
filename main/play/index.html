@@ -168,7 +168,11 @@ let SCENES = [
     link: '/main/play/奶娃游戏.html' },
   { mode: 'manual', bg: 3, kicker: '互动二', title: 'NUM BOMB · 数字炸弹', link: '/main/play/数字炸弹.html' },
   { mode: 'manual', bg: 2, kicker: '节目五', title: 'AI 短片', sub: '23包可寒 · 约 8 分钟', note: '负责人:R4L' },
-  { mode: 'manual', bg: 3, kicker: '节目六', title: '钢琴演奏', sub: '乐器演奏 · 42杨卓尔 · 约 8 分钟', note: '负责人:李鼎良' },
+  { mode: 'manual', bg: 3, kicker: '节目六', title: '钢琴演奏', sub: '乐器演奏 · 42杨卓尔 · 约 8 分钟', note: '负责人:李鼎良', type: 'piano', tracks: [
+    { name: '《风暴交响曲》+音乐剧《海上钢琴师》节选', src: 'zip:media/piano1.mp3' },
+    { name: '《名侦探柯南》主题曲', src: 'zip:media/piano2.mp3' },
+    { name: '《藏海花·天葬·三日寂静》', src: 'zip:media/piano3.mp3' },
+  ] },
   { mode: 'manual', bg: 2, kicker: '节目七', title: '复仇者联盟', sub: '表演:10陆青旭 12钱一铭 01陈浩宇 等', note: '' },
   { mode: 'manual', bg: 3, kicker: '互动三', title: '抢椅子', sub: 'BGM: Mad Piano Party', note: '负责人:R4L' },
   { mode: 'manual', bg: 3, kicker: '互动四', title: '剥水果', sub: '参与:____(待定)', note: '负责人:R4L' },
@@ -262,11 +266,21 @@ function sceneHTML(s) {
     if (s.src) return `<div class="scene bg-${s.bg}"><img class="media" src="${s.src}" alt=""></div>`;
     return `<div class="scene bg-${s.bg}"><div class="ph"><div class="kicker">IMAGE PLACEHOLDER</div><div class="mid">${s.title}</div><div class="note">占位:给本页填 src(zip:media/xx.jpg 或 https 地址)</div></div></div>`;
   }
+  if (s.type === 'piano') {
+    return `<div class="scene bg-${s.bg}">
+      ${s.kicker ? `<div class="kicker">${s.kicker}</div>` : ''}
+      <div class="${s.title.length > 12 ? 'mid' : 'big'}">${s.title}</div>
+      <div class="rule"></div>
+      <a class="play-btn" href="/main/play/钢琴.html" data-fade><span>▶ PLAY</span></a>
+      ${s.sub ? `<div class="small">${s.sub}</div>` : ''}
+      ${s.note ? `<div class="note">${s.note}</div>` : ''}
+    </div>`;
+  }
   return `<div class="scene bg-${s.bg}">
     ${s.kicker ? `<div class="kicker">${s.kicker}</div>` : ''}
     <div class="${s.title.length > 12 ? 'mid' : 'big'}">${s.title}</div>
     <div class="rule"></div>
-    ${s.link ? `<a class="play-btn" href="${s.link}"><span>▶ PLAY</span></a>` : ''}
+    ${s.link ? `<a class="play-btn" href="${s.link}" data-fade><span>▶ PLAY</span></a>` : ''}
     ${s.sub ? `<div class="small">${s.sub}</div>` : ''}
     ${s.note ? `<div class="note">${s.note}</div>` : ''}
   </div>`;
@@ -670,6 +684,17 @@ document.addEventListener('pointerdown', () => {
   if (videoEl && videoEl.paused) videoEl.play().catch(() => {});
 });
 
+// PLAY 入口统一过渡:先黑场 1s 再跳转
+document.addEventListener('click', e => {
+  const a = e.target.closest && e.target.closest('a.play-btn');
+  if (!a) return;
+  e.preventDefault();
+  const b = $('black');
+  b.style.transition = 'opacity 1s ease';
+  b.style.opacity = '1';
+  setTimeout(() => { location.href = a.getAttribute('href'); }, 1050);
+});
+
 // ============================================================
 // 启动:调参默认值 → 本地 program.zip → 开演
 // ============================================================
@@ -683,7 +708,8 @@ document.addEventListener('pointerdown', () => {
     const r = await fetch('program.zip', { cache: 'no-store' });
     if (r.ok) await applyZip(await unzip(await r.arrayBuffer()));
   } catch (e) { console.warn('program.zip 未载入,使用内置节目单:', e); }
-  go(0);
+  const sp = parseInt(new URLSearchParams(location.search).get('page') || '1', 10);
+  go(Math.min(Math.max(sp || 1, 1), SCENES.length) - 1);
 })();
 </script>
 </body>
