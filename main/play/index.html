@@ -60,7 +60,6 @@
   .play-btn:active { transform: skewX(-12deg) scale(.96); }
   .media { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #000; }
 
-  /* 元旦装饰 */
   #vig { position: fixed; inset: 0; z-index: 2; pointer-events: none;
          background: radial-gradient(130% 95% at 50% 118%, rgba(217,43,29,.30) 0%, transparent 52%); }
   .lantern { position: fixed; top: 0; z-index: 4; width: 100px; height: 150px; pointer-events: none;
@@ -96,7 +95,6 @@
   .couplet.cr { right: 1.6vw; }
   @media (max-width: 900px) { .couplet, .lantern { display: none; } }
 
-  /* HUD / 提示 */
   #hud { position: fixed; z-index: 5; left: 0; right: 0; top: 0; display: flex; padding: 14px 20px;
          font-size: 13px; color: rgba(255,236,205,.6); opacity: 0; transition: opacity .3s; pointer-events: none; text-shadow: 0 1px 6px #000; }
   body:hover #hud { opacity: 1; }
@@ -104,7 +102,6 @@
           color: rgba(255,236,205,.35); opacity: 0; transition: opacity .3s; pointer-events: none; }
   body:hover #hint { opacity: 1; }
 
-  /* 指令行 / 帮助 / 提示条 */
   #cmdbar { position: fixed; z-index: 8; left: 0; right: 0; bottom: 0; display: none; align-items: center; gap: 10px;
             background: rgba(8,4,6,.92); border-top: 1px solid rgba(232,184,75,.4); padding: 12px 20px; }
   #cmdbar span { color: var(--gold); font-size: 18px; font-weight: 700; }
@@ -162,15 +159,19 @@ let SCENES = [
   { mode: 'auto', type: 'video', bg: 0, src: '', title: '开场视频', note: '占位:给本页填 src(支持 zip:media/xx.mp4)' },
   { mode: 'auto', dur: 6000, bg: 0, kicker: '2027', title: '元旦联欢会', sub: '正式开始' },
   { mode: 'manual', bg: 2, kicker: '节目一', title: '奶龙AI短片', sub: '负责人:李鼎良 · 表演:____(待填)', note: '' },
-  { mode: 'manual', bg: 2, kicker: '节目二', title: '《新·狼》', sub: '舞台剧 · 01陈浩宇 15石镓齐 28陈芊妤 33汲欣然 36刘雨昕 44周奕含', note: '负责人:李鼎良 · 约 15 分钟' },
+  { mode: 'manual', bg: 2, kicker: '节目二', title: '《新·狼》', sub: '舞台剧 · 01陈浩宇 15石镓齐 28陈芊妤 33汲欣然 36刘雨昕 44周奕含', note: '负责人:李鼎良 · 约 15 分钟 · 音效页:空格播/停 ←→换条',
+    link: '/main/play/狼.html' },
   { mode: 'manual', bg: 3, kicker: '节目三', title: '街舞', sub: '舞蹈 · 06柯伟昊', note: '负责人:R4L' },
   { mode: 'manual', bg: 2, kicker: '节目四', title: '歌曲演唱《橘子酸》', sub: '歌曲 · 15石镓齐 28陈芊妤 33汲欣然', note: '负责人:李鼎良 · 约 3 分钟' },
-  { mode: 'manual', bg: 3, kicker: '互动一', title: 'NUM BOMB · 数字炸弹', link: '/main/play/数字炸弹.html' },
+  { mode: 'manual', bg: 2, kicker: '互动一', title: '奶娃游戏',
+    sub: '抽人 → 选奶蛙 → 惩罚 · 1–46 号', note: '空格下一步 · 1–4 选奶蛙 · P 暂停',
+    link: '/main/play/奶娃游戏.html' },
+  { mode: 'manual', bg: 3, kicker: '互动二', title: 'NUM BOMB · 数字炸弹', link: '/main/play/数字炸弹.html' },
   { mode: 'manual', bg: 2, kicker: '节目五', title: 'AI 短片', sub: '23包可寒 · 约 8 分钟', note: '负责人:R4L' },
   { mode: 'manual', bg: 3, kicker: '节目六', title: '钢琴演奏', sub: '乐器演奏 · 42杨卓尔 · 约 8 分钟', note: '负责人:李鼎良' },
   { mode: 'manual', bg: 2, kicker: '节目七', title: '复仇者联盟', sub: '表演:10陆青旭 12钱一铭 01陈浩宇 等', note: '' },
-  { mode: 'manual', bg: 3, kicker: '互动二', title: '抢椅子' },
-  { mode: 'manual', bg: 3, kicker: '互动三', title: '剥水果' },
+  { mode: 'manual', bg: 3, kicker: '互动三', title: '抢椅子', sub: 'BGM: Mad Piano Party', note: '负责人:R4L' },
+  { mode: 'manual', bg: 3, kicker: '互动四', title: '剥水果', sub: '参与:____(待定)', note: '负责人:R4L' },
   { mode: 'auto', dur: 8000, bg: 1, kicker: '致谢', title: '感谢每一位表演者', sub: '也感谢在场的每一个你' },
   { mode: 'auto', dur: 12000, bg: 0, kicker: 'A PAGE OF MEMORY', title: '我们,明年见', sub: '2027 · 新年快乐' },
 ];
