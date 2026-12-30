@@ -18,6 +18,7 @@
   #fw { position: fixed; inset: 0; z-index: 3; pointer-events: none; }
   #stageA, #stageB { position: fixed; inset: 0; z-index: 2; }
   #stageB { visibility: hidden; }
+  #black { position: fixed; inset: 0; z-index: 6; background: #000; opacity: 0; pointer-events: none; }
 
   .scene { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 6vh 8vw; }
   .scene::before { content: ''; position: absolute; inset: 0; pointer-events: none;
@@ -42,6 +43,8 @@
   .mid { font-size: clamp(20px, 3vw, 40px); font-weight: 600; letter-spacing: .1em; }
   .small { margin-top: 2.5vh; font-size: clamp(14px, 1.6vw, 22px); color: #ecdcc0; letter-spacing: .18em; }
   .note { margin-top: 4vh; font-size: clamp(12px, 1.2vw, 16px); color: rgba(255,238,210,.4); max-width: 70vw; }
+  .ph { border: 1px dashed rgba(232,184,75,.5); border-radius: 18px; padding: 8vh 10vw; }
+  .ph .mid { color: var(--gold); }
   .rule { width: min(180px, 24vw); height: 1px; margin: 3vh auto 0; position: relative;
           background: linear-gradient(90deg, transparent, rgba(232,184,75,.9), transparent); }
   .rule::before { content: ''; position: absolute; left: 50%; top: 50%; width: 15px; height: 15px;
@@ -55,9 +58,7 @@
               box-shadow: 0 6px 32px rgba(240,199,102,.45); border-radius: 2px; }
   .play-btn span { display: inline-block; transform: skewX(12deg); }
   .play-btn:active { transform: skewX(-12deg) scale(.96); }
-  .ph { border: 1px dashed rgba(232,184,75,.5); border-radius: 18px; padding: 8vh 10vw; }
-  .ph .mid { color: var(--gold); }
-  video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #000; }
+  .media { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #000; }
 
   /* 元旦装饰 */
   #vig { position: fixed; inset: 0; z-index: 2; pointer-events: none;
@@ -95,17 +96,32 @@
   .couplet.cr { right: 1.6vw; }
   @media (max-width: 900px) { .couplet, .lantern { display: none; } }
 
-  /* HUD */
-  #hud { position: fixed; z-index: 5; left: 0; right: 0; top: 0; display: flex; justify-content: space-between; padding: 14px 20px; font-size: 13px; color: rgba(255,236,205,.6); opacity: 0; transition: opacity .3s; pointer-events: none; text-shadow: 0 1px 6px #000; }
+  /* HUD / 提示 */
+  #hud { position: fixed; z-index: 5; left: 0; right: 0; top: 0; display: flex; padding: 14px 20px;
+         font-size: 13px; color: rgba(255,236,205,.6); opacity: 0; transition: opacity .3s; pointer-events: none; text-shadow: 0 1px 6px #000; }
   body:hover #hud { opacity: 1; }
-  #hudRight { display: flex; gap: 14px; align-items: center; }
-  #roomCode { color: var(--gold); letter-spacing: .2em; }
-  .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; margin-right: 5px; background: #666; }
-  .dot.on { background: #6fbf73; box-shadow: 0 0 8px #6fbf73; }
-  #hint { position: fixed; z-index: 5; bottom: 12px; left: 0; right: 0; text-align: center; font-size: 12px; color: rgba(255,255,255,.3); opacity: 0; transition: opacity .3s; pointer-events: none; }
+  #hint { position: fixed; z-index: 5; bottom: 12px; left: 0; right: 0; text-align: center; font-size: 12px;
+          color: rgba(255,236,205,.35); opacity: 0; transition: opacity .3s; pointer-events: none; }
   body:hover #hint { opacity: 1; }
 
-  #gateTip { position: fixed; inset: 0; z-index: 9; display: flex; align-items: center; justify-content: center; background: #100608; color: var(--text-dim); font-size: 15px; letter-spacing: .1em; }
+  /* 指令行 / 帮助 / 提示条 */
+  #cmdbar { position: fixed; z-index: 8; left: 0; right: 0; bottom: 0; display: none; align-items: center; gap: 10px;
+            background: rgba(8,4,6,.92); border-top: 1px solid rgba(232,184,75,.4); padding: 12px 20px; }
+  #cmdbar span { color: var(--gold); font-size: 18px; font-weight: 700; }
+  #cmdin { flex: 1; background: none; border: none; outline: none; color: var(--text);
+           font-family: Consolas, monospace; font-size: 16px; }
+  #help { position: fixed; z-index: 7; inset: 6vh 8vw; overflow-y: auto; display: none;
+          background: rgba(10,6,8,.95); border: 1px solid rgba(232,184,75,.4); border-radius: 12px;
+          padding: 26px 34px; font-size: 15px; line-height: 1.85; color: var(--text); }
+  #help h3 { color: var(--gold); margin: 14px 0 6px; letter-spacing: .15em; }
+  #help table { border-collapse: collapse; margin: 6px 0 14px; }
+  #help td { border: 1px solid rgba(255,255,255,.12); padding: 4px 14px; font-size: 14px; }
+  #help td:first-child { color: #ffd98a; white-space: nowrap; font-family: Consolas, monospace; }
+  #toast { position: fixed; z-index: 9; bottom: 60px; left: 0; right: 0; text-align: center; font-size: 15px;
+           color: #ffd98a; opacity: 0; transition: opacity .3s; pointer-events: none; text-shadow: 0 1px 8px #000; }
+
+  #gateTip { position: fixed; inset: 0; z-index: 10; display: none; align-items: center; justify-content: center;
+             background: #100608; color: var(--text-dim); font-size: 15px; letter-spacing: .1em; }
 </style>
 </head>
 <body>
@@ -118,60 +134,54 @@
 <div class="lantern r"><b></b><u></u></div>
 <div class="couplet cl">元旦快乐</div>
 <div class="couplet cr">万象更新</div>
+<div id="black"></div>
 
-<div id="hud">
-  <div id="hudLeft">—</div>
-  <div id="hudRight">
-    <span><span class="dot" id="rtcDot"></span><span id="rtcText">控制器未连接</span></span>
-    <span id="roomCode"></span>
-  </div>
-</div>
-<div id="hint">空格/→ 下一页 · ← 上一页 · F 全屏 · L 载入节目包</div>
+<div id="hud"><div id="hudLeft">—</div></div>
+<div id="hint">空格/→ 下一页 · ← 上一页 · F 全屏 · B 黑屏 · M 音乐 · H 帮助 · / 指令 · L 节目包</div>
+<div id="cmdbar"><span>›</span><input id="cmdin" autocomplete="off" spellcheck="false" placeholder="输入指令回车执行,Esc 关闭;help 查看全部指令"></div>
+<div id="help"></div>
+<div id="toast"></div>
 <div id="gateTip" style="display:none">正在校验访问权限…</div>
 
 <script>
 // ============================================================
-// 门禁:从门户解锁后才会放行
+// 门禁
 // ============================================================
-if (sessionStorage.getItem('mj21_gate') !== '1') {
-  location.replace('/index.html?to=main/play/');
-}
+if (sessionStorage.getItem('mj21_gate') !== '1') location.replace('/index.html?to=main/play/');
+
+const $ = id => document.getElementById(id);
+const wait = ms => new Promise(r => setTimeout(r, ms));
 
 // ============================================================
-// 场景配置 —— 节目单定稿后,把 admin 端"复制配置 JSON"的结果整理进来
-// mode: 'auto' 到时自动进下一页 | 'manual' 等手动翻页
-// loop: true = 在本章节内循环(暖场用)
-// dur: auto 模式停留毫秒数
-// bg: 0-3 背景预设
+// 场景配置(节目单):mode auto=到时自动 / manual=手动;loop=暖场循环;
+// type: 'video'|'image' 需要 src;link=显示 PLAY 按钮跳转;src 支持 zip:media/xx 或 https
 // ============================================================
 let SCENES = [
-  // —— 暖场(在本章内循环,直到你手动翻页)——
   { mode: 'auto', loop: true, dur: 9000, bg: 0, kicker: '2026 → 2027', title: '元旦联欢会', sub: '即将开始 · 敬请期待' },
   { mode: 'auto', loop: true, dur: 9000, bg: 1, kicker: 'A PAGE OF MEMORY', title: '节目筹备中', sub: '把你的期待留到今晚' },
-  // —— 开场 ——
-  { mode: 'auto', type: 'video', bg: 0, src: '', title: '开场视频', note: '占位:在 SCENES 里给本页填 src(相对路径或 R2 地址)即自动播放,播完自动翻页' },
+  { mode: 'auto', type: 'video', bg: 0, src: '', title: '开场视频', note: '占位:给本页填 src(支持 zip:media/xx.mp4)' },
   { mode: 'auto', dur: 6000, bg: 0, kicker: '2027', title: '元旦联欢会', sub: '正式开始' },
-  // —— 节目单 1-10(LiDL=07李鼎良已填为负责人;R4L 待确认后改;开演前把 ____ 填上)——
   { mode: 'manual', bg: 2, kicker: '节目一', title: '奶龙AI短片', sub: '负责人:李鼎良 · 表演:____(待填)', note: '' },
   { mode: 'manual', bg: 2, kicker: '节目二', title: '《新·狼》', sub: '舞台剧 · 01陈浩宇 15石镓齐 28陈芊妤 33汲欣然 36刘雨昕 44周奕含', note: '负责人:李鼎良 · 约 15 分钟' },
   { mode: 'manual', bg: 3, kicker: '节目三', title: '街舞', sub: '舞蹈 · 06柯伟昊', note: '负责人:R4L' },
-  { mode: 'manual', bg: 2, kicker: '节目四', title: '歌曲演唱《橘子酸》', sub: '歌曲 · 15石镓齐 28陈芊妤 33汲欣然', },
+  { mode: 'manual', bg: 2, kicker: '节目四', title: '歌曲演唱《橘子酸》', sub: '歌曲 · 15石镓齐 28陈芊妤 33汲欣然', note: '负责人:李鼎良 · 约 3 分钟' },
   { mode: 'manual', bg: 3, kicker: '互动一', title: 'NUM BOMB · 数字炸弹', link: '/main/play/数字炸弹.html' },
-  { mode: 'manual', bg: 2, kicker: '节目五', title: 'AI 短片', sub: '23包可寒 · 约 8 分钟'},
-  { mode: 'manual', bg: 3, kicker: '节目六', title: '钢琴演奏', sub: '乐器演奏 · 42杨卓尔 · 约 8 分钟'},
-  { mode: 'manual', bg: 2, kicker: '节目七', title: '复仇者联盟', sub: '表演:10陆青旭,12钱一铭,01陈浩宇,等', note:  },
+  { mode: 'manual', bg: 2, kicker: '节目五', title: 'AI 短片', sub: '23包可寒 · 约 8 分钟', note: '负责人:R4L' },
+  { mode: 'manual', bg: 3, kicker: '节目六', title: '钢琴演奏', sub: '乐器演奏 · 42杨卓尔 · 约 8 分钟', note: '负责人:李鼎良' },
+  { mode: 'manual', bg: 2, kicker: '节目七', title: '复仇者联盟', sub: '表演:10陆青旭 12钱一铭 01陈浩宇 等', note: '' },
   { mode: 'manual', bg: 3, kicker: '互动二', title: '抢椅子' },
   { mode: 'manual', bg: 3, kicker: '互动三', title: '剥水果' },
-  // —— 结尾 ——
   { mode: 'auto', dur: 8000, bg: 1, kicker: '致谢', title: '感谢每一位表演者', sub: '也感谢在场的每一个你' },
   { mode: 'auto', dur: 12000, bg: 0, kicker: 'A PAGE OF MEMORY', title: '我们,明年见', sub: '2027 · 新年快乐' },
 ];
 
-// 可调参数(调参台会实时改这些值)
+// 可调参数(指令可调,save 保存默认值)
 const TUNE = { snowCount: 90, snowSpeed: 1, transMs: 650, transBlur: 8, autoDelay: 1.0 };
 
+const isMedia = s => !!s && (s.type === 'video' || s.type === 'image');
+
 // —— 雪花 ——
-const snowC = document.getElementById('snow'), sctx = snowC.getContext('2d');
+const snowC = $('snow'), sctx = snowC.getContext('2d');
 let flakes = [];
 function snowResize() {
   snowC.width = innerWidth; snowC.height = innerHeight;
@@ -193,8 +203,8 @@ addEventListener('resize', snowResize); snowResize();
   requestAnimationFrame(snowTick);
 })();
 
-// —— 元旦烟花(轻量 2D,金/红/白三色)——
-const fwC = document.getElementById('fw'), fctx = fwC.getContext('2d');
+// —— 元旦烟花 + 金粉 ——
+const fwC = $('fw'), fctx = fwC.getContext('2d');
 let sparks = [];
 let dust = Array.from({ length: 46 }, () => ({ x: Math.random() * innerWidth, y: Math.random() * innerHeight, r: .6 + Math.random() * 1.5, s: .06 + Math.random() * .16, d: Math.random() * 6 }));
 function fwResize() { fwC.width = innerWidth; fwC.height = innerHeight; }
@@ -236,14 +246,20 @@ setTimeout(() => burst(innerWidth / 2, innerHeight * 0.25), 600);
   requestAnimationFrame(fwTick);
 })();
 
-// —— 场景渲染 ——
-const stageA = document.getElementById('stageA'), stageB = document.getElementById('stageB');
+// ============================================================
+// 场景渲染(文字↔媒体之间:黑场 1s + 亮场 1s;其余:模糊转场)
+// ============================================================
+const stageA = $('stageA'), stageB = $('stageB');
 let showingA = true, videoEl = null;
 
 function sceneHTML(s) {
   if (s.type === 'video') {
-    if (s.src) return `<div class="scene bg-${s.bg}"><video src="${s.src}" autoplay muted playsinline></video></div>`;
-    return `<div class="scene bg-${s.bg}"><div class="ph"><div class="kicker">VIDEO PLACEHOLDER</div><div class="mid">${s.title}</div><div class="note">${s.note || ''}</div></div></div>`;
+    if (s.src) return `<div class="scene bg-${s.bg}"><video class="media" src="${s.src}" autoplay muted playsinline></video></div>`;
+    return `<div class="scene bg-${s.bg}"><div class="ph"><div class="kicker">VIDEO PLACEHOLDER</div><div class="mid">${s.title}</div><div class="note">占位:给本页填 src(zip:media/xx.mp4 或 https 地址)</div></div></div>`;
+  }
+  if (s.type === 'image') {
+    if (s.src) return `<div class="scene bg-${s.bg}"><img class="media" src="${s.src}" alt=""></div>`;
+    return `<div class="scene bg-${s.bg}"><div class="ph"><div class="kicker">IMAGE PLACEHOLDER</div><div class="mid">${s.title}</div><div class="note">占位:给本页填 src(zip:media/xx.jpg 或 https 地址)</div></div></div>`;
   }
   return `<div class="scene bg-${s.bg}">
     ${s.kicker ? `<div class="kicker">${s.kicker}</div>` : ''}
@@ -267,26 +283,40 @@ function mount(s) {
   }
 }
 
-function render(i) {
+function render(i, from) {
   const s = SCENES[i];
   mount(s);
   const old = showingA ? stageA : stageB;
   const neo = showingA ? stageB : stageA;
-  neo.style.visibility = 'visible';
-  neo.style.filter = 'none'; neo.style.opacity = 1;
-  neo.animate(
-    [{ opacity: 0, filter: `blur(${TUNE.transBlur}px)`, transform: 'scale(1.04)' },
-     { opacity: 1, filter: 'blur(0px)', transform: 'scale(1)' }],
-    { duration: TUNE.transMs, easing: 'ease-out', fill: 'both' }
-  );
-  old.animate([{ opacity: 1 }, { opacity: 0 }], { duration: TUNE.transMs, easing: 'ease-in', fill: 'both' })
-    .onfinish = () => { old.style.visibility = 'hidden'; old.innerHTML = ''; };
-  showingA = !showingA;
-
-  document.getElementById('hudLeft').textContent = `第 ${i + 1}/${SCENES.length} 页`;
+  if (from >= 0 && isMedia(SCENES[from]) !== isMedia(s)) {
+    blackSwap(old, neo);
+  } else {
+    neo.style.visibility = 'visible';
+    neo.style.filter = 'none'; neo.style.opacity = 1;
+    neo.animate(
+      [{ opacity: 0, filter: `blur(${TUNE.transBlur}px)`, transform: 'scale(1.04)' },
+       { opacity: 1, filter: 'blur(0px)', transform: 'scale(1)' }],
+      { duration: TUNE.transMs, easing: 'ease-out', fill: 'both' }
+    );
+    old.animate([{ opacity: 1 }, { opacity: 0 }], { duration: TUNE.transMs, easing: 'ease-in', fill: 'both' })
+      .onfinish = () => { old.style.visibility = 'hidden'; old.innerHTML = ''; };
+    showingA = !showingA;
+  }
+  $('hudLeft').textContent = `第 ${i + 1}/${SCENES.length} 页`;
   schedule(s);
   celebrate();
-  broadcastState(i);
+}
+
+async function blackSwap(old, neo) {
+  const b = $('black');
+  b.style.transition = 'opacity 1s ease';
+  b.style.opacity = '1';
+  await wait(1050);
+  neo.style.visibility = 'visible'; neo.style.opacity = 1; neo.style.filter = 'none';
+  old.style.visibility = 'hidden'; old.innerHTML = '';
+  showingA = !showingA;
+  await wait(80);
+  if (!blackHold) b.style.opacity = '0';
 }
 
 // —— 推进逻辑 ——
@@ -295,8 +325,8 @@ function schedule(s) {
   clearTimeout(timer);
   if (s.mode !== 'auto') return;
   if (s.type === 'video' && videoEl) return; // 视频靠 ended 事件
-  const wait = (s.dur || 5000) + TUNE.autoDelay * 1000;
-  timer = setTimeout(next, wait);
+  const waitMs = (s.dur || 5000) + TUNE.autoDelay * 1000;
+  timer = setTimeout(next, waitMs);
 }
 function next() {
   const s = SCENES[cur];
@@ -310,46 +340,25 @@ function next() {
   if (n !== cur) go(n);
 }
 function prev() { go(Math.max(cur - 1, 0)); }
-function go(i) { cur = i; render(i); }
+function go(i) { const from = cur; cur = i; render(i, from); }
 
-// —— 键盘 ——
-addEventListener('keydown', e => {
-  if (e.code === 'Space' || e.code === 'ArrowRight') { e.preventDefault(); next(); }
-  else if (e.code === 'ArrowLeft') prev();
-  else if (e.code === 'KeyF') document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(() => {});
-  else if (e.code === 'KeyL') pickZip();
-});
-
-// —— 状态广播给所有已连接的辅助端(控制器 + 调参台) ——
-function broadcastState(i) {
-  const s = SCENES[i];
-  const msg = JSON.stringify({ type: 'state', i, n: SCENES.length, title: s.title, mode: s.mode });
-  conns.forEach(c => { if (c.dc && c.dc.readyState === 'open') c.dc.send(msg); });
-}
-</script>
-
-<script>
-// —— 工具 ——
-async function api(path, body) {
-  const r = await fetch(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}) });
-  return r.json();
-}
-function setRtc(role, on) {
-  document.getElementById('rtcDot').className = 'dot' + (on ? ' on' : '');
-  document.getElementById('rtcText').textContent = on ? '控制器在线' : '控制器未连接';
+// —— 黑场(应急) ——
+let blackHold = false;
+function toggleBlack() {
+  blackHold = !blackHold;
+  const b = $('black');
+  b.style.transition = 'opacity .3s ease';
+  b.style.opacity = blackHold ? '1' : '0';
+  toast(blackHold ? '已黑屏(应急),再按 B 或 Esc 恢复' : '已恢复画面');
 }
 
-const ICE = { iceServers: [
-  { urls: ['stun:stun.l.google.com:19302'] },
-  { urls: ['stun:stun.miwifi.com:3478'] },
-  { urls: ['stun:stun.qq.com:3478'] },
-]};
+function fs() { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(() => {}); }
 
-// —— P2P 主机端:每个辅助端一个独立通道 ——
-// conns: [{ code, role: 'ctrl'|'tune', pc, dc }]
-const conns = [];
+// ============================================================
+// 节目包 program.zip:同目录自动读取 / L 键手动选择(全部本地)
+// ============================================================
+let MEDIA = {}; // 'media/xx.mp4' 和 'xx.mp4' 都作键,值 {url, kind}
 
-// —— 节目包:同目录 program.zip,内含 scenes.json + 可选媒体(src 写 zip:media/xx.mp4)——
 async function unzip(buf) {
   const dv = new DataView(buf);
   let eocd = -1;
@@ -381,26 +390,34 @@ async function unzip(buf) {
   return files;
 }
 
+function kindOf(name) {
+  if (/\.(mp3|wav|ogg|m4a|flac)$/i.test(name)) return 'audio';
+  if (/\.(mp4|webm|mov|m4v)$/i.test(name)) return 'video';
+  if (/\.(jpe?g|png|webp|gif|bmp)$/i.test(name)) return 'image';
+  return 'file';
+}
+
 async function applyZip(files) {
   const sj = files['scenes.json'];
   if (!sj) return false;
   let arr;
-  try { arr = JSON.parse(new TextDecoder().decode(sj)); } catch { throw 'scenes.json 不是合法 JSON(注意要用双引号)'; }
+  try { arr = JSON.parse(new TextDecoder().decode(sj)); } catch { throw 'scenes.json 不是合法 JSON(要用双引号)'; }
   if (!Array.isArray(arr) || !arr.length) throw 'scenes.json 是空数组';
+  MEDIA = {};
+  for (const [name, data] of Object.entries(files)) {
+    const entry = { url: URL.createObjectURL(new Blob([data])), kind: kindOf(name) };
+    MEDIA[name] = entry;
+    MEDIA[name.split('/').pop()] = entry;
+  }
   for (const s of arr) {
     if (s.src && s.src.startsWith('zip:')) {
-      const entry = files[s.src.slice(4)];
-      if (entry) s.src = URL.createObjectURL(new Blob([entry]));
+      const key = s.src.slice(4);
+      const hit = MEDIA[key] || MEDIA[key.split('/').pop()];
+      if (hit) s.src = hit.url;
     }
   }
   SCENES = arr;
   return true;
-}
-
-function pushProgram() {
-  const msg = JSON.stringify({ type: 'scenes', items: SCENES.map((s, i) => ({ i, title: s.title, mode: s.mode })) });
-  conns.forEach(c => { if (c.dc && c.dc.readyState === 'open') c.dc.send(msg); });
-  if (cur >= 0) broadcastState(cur);
 }
 
 function pickZip() {
@@ -410,112 +427,262 @@ function pickZip() {
     const f = inp.files[0];
     if (!f) return;
     try {
-      if (await applyZip(await unzip(await f.arrayBuffer()))) { go(0); pushProgram(); }
-      else alert('zip 里没有 scenes.json');
+      if (await applyZip(await unzip(await f.arrayBuffer()))) {
+        go(0);
+        audio.pause();
+        toast('节目包已载入(' + SCENES.length + ' 页)');
+      } else alert('zip 里没有 scenes.json');
     } catch (e) { alert('节目包读取失败:' + e); }
   };
   inp.click();
 }
 
-function handleCmd(m) {
-  if (m.type === 'next') next();
-  else if (m.type === 'prev') prev();
-  else if (m.type === 'goto' && Number.isInteger(m.i) && m.i >= 0 && m.i < SCENES.length) go(m.i);
-  else if (m.type === 'chapter' && typeof m.ch === 'string') {
-    const t = SCENES.findIndex(s => s.ch === m.ch);
-    if (t >= 0) go(t);
-  } else if (m.type === 'req_scenes') {
-    const msg = JSON.stringify({ type: 'scenes', items: SCENES.map((s, i) => ({ i, title: s.title, mode: s.mode })) });
-    conns.forEach(c => { if (c.dc && c.dc.readyState === 'open') c.dc.send(msg); });
-  } else if (m.type === 'fs') {
-    document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(() => {});
-  } else if (m.type === 'tune' && m.key in TUNE && isFinite(m.value)) {
-    TUNE[m.key] = m.value;
-    if (m.key === 'snowCount' || m.key === 'snowSpeed') snowResize();
-    if (cur >= 0) schedule(SCENES[cur]);
+// ============================================================
+// 音乐(包内音频,指令随时调出)
+// ============================================================
+const audio = new Audio();
+let musicLoop = false, lastMusicName = '';
+
+function musicKeys() { return Object.keys(MEDIA).filter(k => k.includes('/') && MEDIA[k].kind === 'audio'); }
+
+function findMusic(q) {
+  q = q.toLowerCase().replace(/\.[a-z0-9]+$/, '');
+  const keys = Object.keys(MEDIA).filter(k => !k.includes('/') && MEDIA[k].kind === 'audio');
+  const exact = keys.find(k => k.toLowerCase() === q);
+  if (exact) return exact;
+  const fuzzy = keys.find(k => k.toLowerCase().includes(q));
+  return fuzzy || null;
+}
+
+function musicPlay(q) {
+  if (!q) { toast('用法: play 音乐名(先用 music 看列表)'); return; }
+  const hit = findMusic(q);
+  if (!hit) { toast('包里没有这首歌,输入 music 查看列表', true); return; }
+  lastMusicName = hit;
+  audio.src = MEDIA[hit].url;
+  audio.loop = musicLoop;
+  audio.currentTime = 0;
+  audio.play().then(() => toast('▶ ' + hit)).catch(() => toast('播放失败:先点一下页面再试', true));
+}
+
+function setVol(v) {
+  audio.volume = Math.max(0, Math.min(1, v));
+  toast('音量 ' + Math.round(audio.volume * 100) + '%');
+}
+
+function toggleMusic() {
+  if (!audio.src) { toast('还没有音乐,指令 play 音乐名 播放', true); return; }
+  if (audio.paused) { audio.play(); toast('▶ 继续'); }
+  else { audio.pause(); toast('⏸ 已暂停'); }
+}
+
+// ============================================================
+// 指令行 + 帮助
+// ============================================================
+let cmdOpen = false, helpOpen = false;
+const cmdHist = [];
+let histIdx = -1;
+
+function openCmd() { cmdOpen = true; $('cmdbar').style.display = 'flex'; $('cmdin').value = ''; setTimeout(() => $('cmdin').focus(), 0); }
+function closeCmd() { cmdOpen = false; $('cmdbar').style.display = 'none'; $('cmdin').blur(); }
+
+let toastTimer;
+function toast(t, err) {
+  const el = $('toast');
+  el.textContent = t;
+  el.style.color = err ? '#ff8580' : '#ffd98a';
+  el.style.opacity = 1;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.style.opacity = 0, 2600);
+}
+
+function tuneCmd(k, arg) {
+  const v = parseFloat(arg);
+  if (!isFinite(v)) { toast('用法: ' + k + ' 数值'); return; }
+  const key = { snow: 'snowCount', speed: 'snowSpeed', trans: 'transMs', blur: 'transBlur', delay: 'autoDelay' }[k];
+  TUNE[key] = v;
+  if (key === 'snowCount' || key === 'snowSpeed') snowResize();
+  if (cur >= 0) schedule(SCENES[cur]);
+  toast(key + ' = ' + v);
+}
+
+async function saveTune() {
+  const pass = prompt('输入管理员密码(保存调参默认值):');
+  if (!pass) return;
+  try {
+    const r = await (await fetch('/api/tune', { method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + pass },
+      body: JSON.stringify({ values: TUNE }) })).json();
+    toast(r.ok ? '已保存为默认值' : ('保存失败:' + (r.error || '密码错误')), !r.ok);
+  } catch { toast('保存失败:网络错误', true); }
+}
+
+function runCmd(raw) {
+  const parts = raw.trim().split(/\s+/);
+  const c = (parts.shift() || '').toLowerCase();
+  const arg = parts.join(' ');
+  switch (c) {
+    case '': break;
+    case 'help': case '?': case 'h': toggleHelp('cmd'); break;
+    case 'list': case 'ls': toggleHelp('pages'); break;
+    case 'music': case 'songs': toggleHelp('music'); break;
+    case 'n': case 'next': next(); break;
+    case 'p': case 'prev': prev(); break;
+    case 'g': case 'goto': case 'go': {
+      const i = parseInt(arg, 10) - 1;
+      if (i >= 0 && i < SCENES.length) go(i);
+      else toast('页码范围 1-' + SCENES.length, true);
+      break;
+    }
+    case 'first': case 'home': go(0); break;
+    case 'last': case 'end': go(SCENES.length - 1); break;
+    case 'play': musicPlay(arg); break;
+    case 'stop': audio.pause(); audio.currentTime = 0; toast('■ 已停止'); break;
+    case 'again': case 'restart': case 'rs':
+      if (!audio.src) { toast('没有正在播放的音乐', true); }
+      else { audio.currentTime = 0; audio.play().catch(() => {}); toast('↻ 从头播放'); }
+      break;
+    case 'pause': audio.pause(); toast('⏸ 已暂停'); break;
+    case 'resume': case 'cont': if (audio.src) audio.play().catch(() => {}); toast('▶ 继续'); break;
+    case 'vol': case 'volume': {
+      const v = parseInt(arg, 10);
+      if (isFinite(v)) setVol(v / 100); else toast('用法: vol 0-100');
+      break;
+    }
+    case 'loop':
+      musicLoop = !musicLoop; audio.loop = musicLoop;
+      toast('音乐循环: ' + (musicLoop ? '开' : '关'));
+      break;
+    case 'bg': {
+      const v = parseInt(arg, 10);
+      if (v >= 0 && v <= 3 && cur >= 0) { SCENES[cur].bg = v; go(cur); toast('bg = ' + v); }
+      else toast('用法: bg 0-3', true);
+      break;
+    }
+    case 'snow': case 'speed': case 'trans': case 'blur': case 'delay': tuneCmd(c, arg); break;
+    case 'tune': toast(`snow ${TUNE.snowCount} · speed ${TUNE.snowSpeed} · trans ${TUNE.transMs} · blur ${TUNE.transBlur} · delay ${TUNE.autoDelay}`); break;
+    case 'save': saveTune(); break;
+    case 'fs': case 'fullscreen': fs(); break;
+    case 'black': case 'b': toggleBlack(); break;
+    case 'zip': pickZip(); break;
+    default: toast('未知指令: ' + c + '(help 查看指令表)', true);
   }
 }
 
-async function pollAnswer(conn) {
-  conn._poll = setInterval(async () => {
-    try {
-      const r = await (await fetch(`/api/rtc?code=${conn.code}&want=answer`)).json();
-      if (r.found) {
-        clearInterval(conn._poll);
-        await conn.pc.setRemoteDescription({ type: 'answer', sdp: r.sdp });
-        conn._candPoll = setInterval(async () => {
-          const c = await (await fetch(`/api/rtc/cand?code=${conn.code}&from=${conn.role === 'ctrl' ? 'ctrl' : 'tune'}`)).json();
-          (c.items || []).forEach(x => conn.pc.addIceCandidate(x).catch(() => {}));
-        }, 1000);
-      }
-    } catch {}
-  }, 800);
-}
+const CMD_TABLE = [
+  ['n / next', '下一页'], ['p / prev', '上一页'],
+  ['g 5 / goto 5', '跳到第 5 页'], ['first / last', '第一页 / 最后一页'],
+  ['play 歌名', '播放包内音乐(模糊匹配)'], ['stop', '停止音乐'],
+  ['again / restart', '从头播放'], ['pause / resume', '暂停 / 继续'],
+  ['vol 50', '音量 0-100'], ['loop', '音乐循环开关'], ['music', '列出包内全部音乐'],
+  ['bg 2', '换当前页背景(0-3)'], ['snow 200', '雪花数量'], ['speed 2', '雪花速度'],
+  ['trans 800', '转场时长(ms)'], ['blur 12', '转场模糊(px)'], ['delay 2', '自动页额外停留(秒)'],
+  ['tune', '查看当前调参'], ['save', '保存调参默认值(需管理员密码)'],
+  ['fs', '全屏开关'], ['black', '应急黑屏开关'], ['zip', '载入本地节目包'],
+  ['list', '节目页清单'], ['help', '本帮助'],
+];
 
-async function makeConn(role) {
-  const code = String(Math.floor(1000 + Math.random() * 9000));
-  const conn = { code, role, pc: null, dc: null };
-  conns.push(conn);
+const KEY_TABLE = [
+  ['空格 / →', '下一页'], ['←', '上一页'],
+  ['Home / End', '第一页 / 最后一页'],
+  ['F', '全屏'], ['B', '应急黑屏'], ['M', '音乐 暂停/继续'],
+  ['↑ / ↓', '音量加 / 减'], ['L', '载入本地节目包'],
+  ['H', '帮助(指令表+快捷键表)'], ['/ 或 `', '打开指令行'],
+  ['Esc', '关闭指令行/帮助/黑屏'],
+];
 
-  async function setup() {
-    const pc = new RTCPeerConnection(ICE);
-    conn.pc = pc;
-    pc.onicecandidate = e => {
-      if (e.candidate) api('/api/rtc/cand', { code, role, cand: e.candidate.toJSON() });
-    };
-    const dc = pc.createDataChannel('cmd');
-    conn.dc = dc;
-    dc.onopen = () => {
-      if (role === 'ctrl') {
-        setRtc(role, true);
-        dc.send(JSON.stringify({ type: 'tune_all', values: { ...TUNE } }));
-        dc.send(JSON.stringify({ type: 'scenes', items: SCENES.map((s, i) => ({ i, ch: s.ch, title: s.title, mode: s.mode })) }));
-        if (cur >= 0) broadcastState(cur);
-      }
-    };
-    dc.onclose = () => {
-      if (role === 'ctrl') setRtc(role, false);
-      setTimeout(() => { if (conn.pc === pc) setup(); }, 1500); // 断线自动重开通道等重连
-    };
-    dc.onmessage = e => {
-      let m; try { m = JSON.parse(e.data); } catch { return; }
-      if (role === 'ctrl') handleCmd(m);
-      else if (m.type === 'tune') handleCmd(m);
-    };
-    const offer = await pc.createOffer();
-    await pc.setLocalDescription(offer);
-    await api('/api/rtc/offer', { code, sdp: offer.sdp });
-    clearInterval(conn._poll); clearInterval(conn._candPoll);
-    pollAnswer(conn);
+function toggleHelp(mode) {
+  helpOpen = !helpOpen;
+  const h = $('help');
+  if (!helpOpen) { h.style.display = 'none'; return; }
+  let html = '';
+  if (mode === 'pages') {
+    html += '<h3>节目页清单(' + SCENES.length + ' 页)</h3><table>';
+    SCENES.forEach((s, i) => {
+      const tag = s.type === 'video' ? ' [视频]' : s.type === 'image' ? ' [图片]' : s.link ? ' [游戏]' : '';
+      html += `<tr><td>${i + 1}</td><td>${s.title}${tag}</td></tr>`;
+    });
+    html += '</table>';
+  } else if (mode === 'music') {
+    const keys = musicKeys();
+    html += '<h3>包内音乐(' + keys.length + ' 首)</h3><table>';
+    keys.forEach(k => html += `<tr><td>${k}</td><td>play ${k.split('/').pop().replace(/\.[a-z0-9]+$/i, '')}</td></tr>`);
+    if (!keys.length) html += '<tr><td>(空)</td><td>把 mp3 等放进 zip 的 media/ 后重新载入</td></tr>';
+    html += '</table>';
+  } else {
+    html += '<h3>键盘快捷键</h3><table>';
+    KEY_TABLE.forEach(([k, d]) => html += `<tr><td>${k}</td><td>${d}</td></tr>`);
+    html += '</table><h3>指令表(先按 / 打开指令行)</h3><table>';
+    CMD_TABLE.forEach(([k, d]) => html += `<tr><td>${k}</td><td>${d}</td></tr>`);
+    html += '</table><p style="color:#9aa3b8">输入 list 看节目页清单 · 输入 music 看包内音乐 · Esc 关闭</p>';
   }
-  await setup();
-  return conn;
+  h.innerHTML = html;
+  h.style.display = 'block';
 }
 
-// —— 启动 ——
+// ============================================================
+// 键盘
+// ============================================================
+$('cmdin').addEventListener('keydown', e => {
+  e.stopPropagation();
+  if (e.key === 'Enter') {
+    const v = $('cmdin').value;
+    if (v.trim()) { cmdHist.push(v); histIdx = cmdHist.length; }
+    closeCmd();
+    runCmd(v);
+  } else if (e.key === 'Escape') closeCmd();
+  else if (e.key === 'ArrowUp') {
+    e.preventDefault();
+    if (histIdx > 0) { histIdx--; $('cmdin').value = cmdHist[histIdx] || ''; }
+  } else if (e.key === 'ArrowDown') {
+    e.preventDefault();
+    if (histIdx < cmdHist.length - 1) { histIdx++; $('cmdin').value = cmdHist[histIdx]; }
+    else { histIdx = cmdHist.length; $('cmdin').value = ''; }
+  }
+});
+
+addEventListener('keydown', e => {
+  if (e.target && e.target.id === 'cmdin') return;
+  if (cmdOpen) { if (e.key === 'Escape') closeCmd(); return; }
+  if (helpOpen) {
+    if (e.key === 'Escape' || e.code === 'KeyH' || e.code === 'Slash' || e.code === 'Backquote') toggleHelp();
+    return;
+  }
+  switch (e.code) {
+    case 'Space': case 'ArrowRight': e.preventDefault(); next(); break;
+    case 'ArrowLeft': prev(); break;
+    case 'Home': go(0); break;
+    case 'End': go(SCENES.length - 1); break;
+    case 'KeyF': fs(); break;
+    case 'KeyB': toggleBlack(); break;
+    case 'KeyM': toggleMusic(); break;
+    case 'KeyH': toggleHelp('cmd'); break;
+    case 'ArrowUp': e.preventDefault(); setVol(audio.volume + .05); break;
+    case 'ArrowDown': e.preventDefault(); setVol(audio.volume - .05); break;
+    case 'KeyL': pickZip(); break;
+    case 'Slash': case 'Backquote': e.preventDefault(); openCmd(); break;
+    case 'Escape': if (blackHold) toggleBlack(); break;
+  }
+});
+
+document.addEventListener('pointerdown', () => {
+  if (videoEl && videoEl.paused) videoEl.play().catch(() => {});
+});
+
+// ============================================================
+// 启动:调参默认值 → 本地 program.zip → 开演
+// ============================================================
 (async function boot() {
-  // 读取保存的调参
   try {
     const t = await (await fetch('/api/tune')).json();
     if (t.values) Object.assign(TUNE, t.values);
   } catch {}
   snowResize();
-
-  // 节目资源:优先读同目录 program.zip,没有或读错就用内置节目单
   try {
     const r = await fetch('program.zip', { cache: 'no-store' });
     if (r.ok) await applyZip(await unzip(await r.arrayBuffer()));
   } catch (e) { console.warn('program.zip 未载入,使用内置节目单:', e); }
-
-  const ctrl = await makeConn('ctrl');
-  const tune = await makeConn('tune');
-  document.getElementById('roomCode').textContent =
-    `翻页码 ${ctrl.code} · 调参码 ${tune.code}`;
-
   go(0);
-  document.addEventListener('pointerdown', () => {
-    if (videoEl && videoEl.paused) videoEl.play().catch(() => {});
-  });
 })();
 </script>
 </body>

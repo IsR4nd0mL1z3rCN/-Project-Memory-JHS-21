@@ -389,7 +389,15 @@ h1.title::after{right:-6px;}
   function show(id){
     document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
     $(id).classList.add('active');
+    syncRet();
   }
+
+  // RETURN 只在主界面(setup)显示
+  function syncRet(){
+    const rb = document.getElementById('ret-btn');
+    if (rb) rb.style.display = document.getElementById('scr-setup').classList.contains('active') ? '' : 'none';
+  }
+  syncRet();
 
   function newGame(round){
     S.round   = round || 1;
@@ -398,8 +406,8 @@ h1.title::after{right:-6px;}
       const r1p = Math.max(2, Math.min(14, parseInt($('cfg-players').value)||10));
       S.players = Math.max(2, Math.min(12, parseInt($('cfg-fplayers').value)||3));
       if(S.players >= r1p) S.players = Math.max(2, r1p - 1);   // 约束：R2 < R1
-      S.total   = Math.max(10, Math.min(300, parseInt($('cfg-time').value)||60));
-      S.count   = Math.max(S.players + 1, Math.min(20, parseInt($('cfg-fcount').value)||5));
+      S.total   = Math.max(3, Math.min(20, parseInt($('cfg-fcount').value)||6)); // 决赛限时(秒)
+      S.count   = Math.max(S.players + 1, 5); // 决赛轮:5 个连续两位数
       S.start   = 10 + Math.floor(Math.random()*(91 - S.count));
     }else{
       S.players = Math.max(2, Math.min(14, parseInt($('cfg-players').value)||10));
@@ -851,7 +859,7 @@ h1.title::after{right:-6px;}
     const fp = Math.min(parseInt($('cfg-fplayers').value)||3, p - 1);
     $('cfg-summary').textContent = '当前设置：' + p +
       ' 人 · 总限时 ' + (parseInt($('cfg-time').value)||60) + ' 秒 · 决赛轮 ' +
-      Math.max(2, fp) + ' 人 / ' + (parseInt($('cfg-fcount').value)||5) + ' 数字';
+      Math.max(2, fp) + ' 人 · 决赛限时 ' + (parseInt($('cfg-fcount').value)||6) + ' 秒';
   }
 
   $('btn-start').onclick = ()=>newGame(1);
