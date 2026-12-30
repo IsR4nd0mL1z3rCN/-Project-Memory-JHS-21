@@ -11,30 +11,42 @@
     --text-dim: #9aa3b8;
   }
   * { margin: 0; padding: 0; box-sizing: border-box; }
-  html, body { height: 100%; overflow: hidden; background: #070a14; }
+  html, body { height: 100%; overflow: hidden; background: #100608; }
   body { font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif; color: var(--text); }
 
   #snow { position: fixed; inset: 0; z-index: 1; pointer-events: none; }
+  #fw { position: fixed; inset: 0; z-index: 3; pointer-events: none; }
   #stageA, #stageB { position: fixed; inset: 0; z-index: 2; }
   #stageB { visibility: hidden; }
 
   .scene { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 6vh 8vw; }
-  .bg-0 { background: radial-gradient(1200px 700px at 50% 20%, #1c2a52 0%, #070a14 70%); }
-  .bg-1 { background: radial-gradient(1200px 700px at 30% 80%, #3a1c40 0%, #070a14 70%); }
-  .bg-2 { background: radial-gradient(1200px 700px at 70% 30%, #14343a 0%, #070a14 70%); }
-  .bg-3 { background: radial-gradient(1200px 700px at 50% 90%, #40301a 0%, #070a14 70%); }
+  .bg-0 { background: radial-gradient(1200px 700px at 50% 18%, #4a1218 0%, #100608 70%); }
+  .bg-1 { background: radial-gradient(1200px 700px at 28% 80%, #4a3008 0%, #100608 70%); }
+  .bg-2 { background: radial-gradient(1200px 700px at 72% 28%, #43102e 0%, #100608 70%); }
+  .bg-3 { background: radial-gradient(1200px 700px at 50% 92%, #45200a 0%, #100608 70%); }
 
-  .kicker { font-size: clamp(13px, 1.4vw, 18px); letter-spacing: .55em; color: var(--gold); margin-bottom: 3vh; }
-  .big { font-size: clamp(38px, 7vw, 96px); font-weight: 600; letter-spacing: .12em; line-height: 1.25; text-shadow: 0 4px 40px rgba(0,0,0,.5); }
+  .kicker { font-size: clamp(13px, 1.4vw, 18px); letter-spacing: .55em; color: var(--gold); margin-bottom: 3vh; text-shadow: 0 0 18px rgba(232,184,75,.45); }
+  .big, .mid {
+    background: linear-gradient(180deg, #fff3d0 0%, #f0c766 48%, #d9a13a 78%, #a86f1c 100%);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    filter: drop-shadow(0 4px 24px rgba(0,0,0,.55));
+  }
+  .big { font-size: clamp(38px, 7vw, 96px); font-weight: 600; letter-spacing: .12em; line-height: 1.25; }
   .mid { font-size: clamp(20px, 3vw, 40px); font-weight: 600; letter-spacing: .1em; }
-  .small { margin-top: 2.5vh; font-size: clamp(14px, 1.6vw, 22px); color: var(--text-dim); letter-spacing: .18em; }
-  .note { margin-top: 4vh; font-size: clamp(12px, 1.2vw, 16px); color: rgba(255,255,255,.35); max-width: 70vw; }
+  .small { margin-top: 2.5vh; font-size: clamp(14px, 1.6vw, 22px); color: #ecdcc0; letter-spacing: .18em; }
+  .note { margin-top: 4vh; font-size: clamp(12px, 1.2vw, 16px); color: rgba(255,238,210,.4); max-width: 70vw; }
+  .rule { width: min(180px, 24vw); height: 1px; margin: 3vh auto 0; position: relative;
+          background: linear-gradient(90deg, transparent, rgba(232,184,75,.9), transparent); }
+  .rule::before { content: ''; position: absolute; left: 50%; top: 50%; width: 15px; height: 15px;
+                  border: 1px solid rgba(232,184,75,.7); transform: translate(-50%, -50%) rotate(45deg); }
+  .rule::after { content: ''; position: absolute; left: 50%; top: 50%; width: 7px; height: 7px;
+                 background: var(--gold); transform: translate(-50%, -50%) rotate(45deg); }
   .ph { border: 1px dashed rgba(232,184,75,.5); border-radius: 18px; padding: 8vh 10vw; }
   .ph .mid { color: var(--gold); }
   video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #000; }
 
   /* HUD */
-  #hud { position: fixed; z-index: 5; left: 0; right: 0; top: 0; display: flex; justify-content: space-between; padding: 14px 20px; font-size: 13px; color: rgba(255,255,255,.55); opacity: 0; transition: opacity .3s; pointer-events: none; text-shadow: 0 1px 6px #000; }
+  #hud { position: fixed; z-index: 5; left: 0; right: 0; top: 0; display: flex; justify-content: space-between; padding: 14px 20px; font-size: 13px; color: rgba(255,236,205,.6); opacity: 0; transition: opacity .3s; pointer-events: none; text-shadow: 0 1px 6px #000; }
   body:hover #hud { opacity: 1; }
   #hudRight { display: flex; gap: 14px; align-items: center; }
   #roomCode { color: var(--gold); letter-spacing: .2em; }
@@ -43,11 +55,12 @@
   #hint { position: fixed; z-index: 5; bottom: 12px; left: 0; right: 0; text-align: center; font-size: 12px; color: rgba(255,255,255,.3); opacity: 0; transition: opacity .3s; pointer-events: none; }
   body:hover #hint { opacity: 1; }
 
-  #gateTip { position: fixed; inset: 0; z-index: 9; display: flex; align-items: center; justify-content: center; background: #070a14; color: var(--text-dim); font-size: 15px; letter-spacing: .1em; }
+  #gateTip { position: fixed; inset: 0; z-index: 9; display: flex; align-items: center; justify-content: center; background: #100608; color: var(--text-dim); font-size: 15px; letter-spacing: .1em; }
 </style>
 </head>
 <body>
 <canvas id="snow"></canvas>
+<canvas id="fw"></canvas>
 <div id="stageA"></div>
 <div id="stageB"></div>
 
@@ -83,17 +96,17 @@ const SCENES = [
   // —— 开场 ——
   { ch: '开场', mode: 'auto', type: 'video', bg: 0, src: '', title: '开场视频', note: '占位:在 SCENES 里给本页填 src(相对路径或 R2 地址)即自动播放,播完自动翻页' },
   { ch: '开场', mode: 'auto', dur: 6000, bg: 0, kicker: '2027', title: '元旦联欢会', sub: '正式开始' },
-  // —— 节目单 1-10(原标注 LiDL/R4L 保留在 sub 里,开演前把 ____ 填上即可)——
-  { ch: '节目', mode: 'manual', bg: 2, kicker: '节目一', title: '奶龙', sub: '表演:____(待填) · LiDL', note: '' },
-  { ch: '节目', mode: 'manual', bg: 2, kicker: '节目二', title: '狼', sub: '表演:____(待填) · LiDL', note: '' },
-  { ch: '节目', mode: 'manual', bg: 3, kicker: '节目三', title: '街舞', sub: '表演:____(待填) · R4L', note: '' },
-  { ch: '节目', mode: 'manual', bg: 2, kicker: '节目四', title: '橘', sub: '表演:____(待填) · LiDL', note: '' },
-  { ch: '游戏', mode: 'manual', bg: 3, kicker: '互动一', title: 'NUM BOMB · 数字炸弹', sub: '参与:____(待填) · R4L', note: '规则:____(待填)' },
-  { ch: '节目', mode: 'manual', bg: 2, kicker: '节目五', title: 'Ai', sub: '表演:____(待填) · R4L', note: '' },
-  { ch: '节目', mode: 'manual', bg: 3, kicker: '节目六', title: 'Piano 独奏', sub: '约 8 分钟 · 表演:____(待填) · LiDL', note: '' },
-  { ch: '节目', mode: 'manual', bg: 2, kicker: '节目七', title: '天建国', sub: '表演:____(待填) · LiDL', note: '' },
+  // —— 节目单 1-10(LiDL=07李鼎良已填为负责人;R4L 待确认后改;开演前把 ____ 填上)——
+  { ch: '节目', mode: 'manual', bg: 2, kicker: '节目一', title: '奶龙', sub: '负责人:李鼎良 · 表演:____(待填)', note: '' },
+  { ch: '节目', mode: 'manual', bg: 2, kicker: '节目二', title: '狼', sub: '负责人:李鼎良 · 表演:____(待填)', note: '' },
+  { ch: '节目', mode: 'manual', bg: 3, kicker: '节目三', title: '街舞', sub: '负责人:R4L · 表演:____(待填)', note: '' },
+  { ch: '节目', mode: 'manual', bg: 2, kicker: '节目四', title: '橘', sub: '负责人:李鼎良 · 表演:____(待填)', note: '' },
+  { ch: '游戏', mode: 'manual', bg: 3, kicker: '互动一', title: 'NUM BOMB · 数字炸弹', sub: '负责人:R4L · 参与:____(待填)', note: '规则:____(待填)' },
+  { ch: '节目', mode: 'manual', bg: 2, kicker: '节目五', title: 'Ai', sub: '负责人:R4L · 表演:____(待填)', note: '' },
+  { ch: '节目', mode: 'manual', bg: 3, kicker: '节目六', title: 'Piano 独奏', sub: '约 8 分钟 · 负责人:李鼎良 · 表演:____(待填)', note: '' },
+  { ch: '节目', mode: 'manual', bg: 2, kicker: '节目七', title: '天建国', sub: '负责人:李鼎良 · 表演:____(待填)', note: '' },
   { ch: '游戏', mode: 'manual', bg: 3, kicker: '互动二', title: '抢椅子', sub: 'BGM: Mad Piano Party · R4L', note: '人数/规则:____(待填)' },
-  { ch: '游戏', mode: 'manual', bg: 3, kicker: '互动三', title: '剥水果', sub: '参与:____(待填) · R4L', note: '规则:____(待填)' },
+  { ch: '游戏', mode: 'manual', bg: 3, kicker: '互动三', title: '剥水果', sub: '负责人:R4L · 参与:____(待填)', note: '规则:____(待填)' },
   // —— 结尾 ——
   { ch: '结尾', mode: 'auto', dur: 8000, bg: 1, kicker: '致谢', title: '感谢每一位表演者', sub: '也感谢在场的每一个你' },
   { ch: '结尾', mode: 'auto', dur: 12000, bg: 0, kicker: 'A PAGE OF MEMORY', title: '我们,明年见', sub: '2027 · 新年快乐' },
@@ -125,6 +138,41 @@ addEventListener('resize', snowResize); snowResize();
   requestAnimationFrame(snowTick);
 })();
 
+// —— 元旦烟花(轻量 2D,金/红/白三色)——
+const fwC = document.getElementById('fw'), fctx = fwC.getContext('2d');
+let sparks = [];
+function fwResize() { fwC.width = innerWidth; fwC.height = innerHeight; }
+addEventListener('resize', fwResize); fwResize();
+function burst(x, y) {
+  const n = 36 + Math.floor(Math.random() * 26);
+  for (let i = 0; i < n; i++) {
+    const a = Math.PI * 2 * i / n + Math.random() * .3, sp = 1.4 + Math.random() * 2.8;
+    sparks.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp,
+      life: 55 + Math.random() * 35, max: 90,
+      color: Math.random() < .55 ? '#f0c766' : (Math.random() < .5 ? '#ff6b5e' : '#fff2d0') });
+  }
+}
+function celebrate() {
+  for (let k = 0; k < 3; k++) {
+    setTimeout(() => burst(innerWidth * (0.2 + Math.random() * 0.6), innerHeight * (0.12 + Math.random() * 0.3)), k * 180);
+  }
+}
+setInterval(() => { if (!document.hidden) burst(innerWidth * (0.15 + Math.random() * 0.7), innerHeight * (0.1 + Math.random() * 0.35)); }, 3200);
+setTimeout(() => burst(innerWidth / 2, innerHeight * 0.25), 600);
+(function fwTick() {
+  fctx.clearRect(0, 0, fwC.width, fwC.height);
+  fctx.globalCompositeOperation = 'lighter';
+  sparks = sparks.filter(p => p.life > 0);
+  for (const p of sparks) {
+    p.x += p.vx; p.y += p.vy; p.vy += .02; p.vx *= .985; p.vy *= .985; p.life--;
+    fctx.globalAlpha = Math.max(p.life / p.max, 0);
+    fctx.fillStyle = p.color;
+    fctx.beginPath(); fctx.arc(p.x, p.y, 1.6, 0, 7); fctx.fill();
+  }
+  fctx.globalAlpha = 1; fctx.globalCompositeOperation = 'source-over';
+  requestAnimationFrame(fwTick);
+})();
+
 // —— 场景渲染 ——
 const stageA = document.getElementById('stageA'), stageB = document.getElementById('stageB');
 let showingA = true, videoEl = null;
@@ -137,6 +185,7 @@ function sceneHTML(s) {
   return `<div class="scene bg-${s.bg}">
     ${s.kicker ? `<div class="kicker">${s.kicker}</div>` : ''}
     <div class="${s.title.length > 12 ? 'mid' : 'big'}">${s.title}</div>
+    <div class="rule"></div>
     ${s.sub ? `<div class="small">${s.sub}</div>` : ''}
     ${s.note ? `<div class="note">${s.note}</div>` : ''}
   </div>`;
@@ -172,6 +221,7 @@ function render(i) {
 
   document.getElementById('hudLeft').textContent = `${s.ch} · 第 ${i + 1}/${SCENES.length} 页`;
   schedule(s);
+  celebrate();
   broadcastState(i);
 }
 
