@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>奶娃游戏 · 主舞台</title>
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Sans+SC:wght@300;400;500;700;900&family=Noto+Serif+SC:wght@600;900&display=swap">
+<style>
+  audio{ display:none; }
+  *{ margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  button,.card,.bar,input{ touch-action:manipulation; }
+  body{ -webkit-user-select:none; user-select:none; }
+  :root{ --ink:#141414; --accent:#f0a53c; --green:#3fbf6f; --red:#c8403c; }
+  html,body{ height:100%; }
+  body{
+    background:#FFF6DF; overflow:hidden;
+    font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;
+    padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  }
+
+  .screen{
+    position:relative; height:100vh; height:100dvh; background:#FFF6DF; overflow:hidden;
+    container-type:size;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .view{ position:absolute; inset:0; display:none; align-items:center; justify-content:center;
+    flex-direction:column; padding:4cqh 5cqw; }
+  .view.active{ display:flex; animation:fadeIn .35s ease; }
+  @keyframes fadeIn{ from{ opacity:0; transform:translateY(8px);} to{ opacity:1; transform:none;} }
+
+  /* 抽人：方框 + 趴在上面的奶娃 */
+  .box{
+    position:relative; width:min(74cqw, 92cqh); max-width:1100px;
+    height:min(62cqh, 62cqw);
+    border:5px solid var(--ink); border-radius:26px;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    background:#fff; box-shadow:0 14px 0 rgba(20,20,20,.06); margin-top:13cqh;
+  }
+  .box .nw{
+    position:absolute; left:50%; top:0; transform:translate(-50%,-76%) rotate(-6deg);
+    height:min(21cqh, 32cqw); width:auto; pointer-events:none;
+    filter:drop-shadow(0 6px 8px rgba(0,0,0,.14));
+  }
+  .box-label{
+    font-size:min(3.4cqh, 2.6cqw); letter-spacing:.55em; font-weight:500;
+    color:rgba(20,20,20,.45); margin-bottom:2cqh; padding-left:.55em;
+  }
+  .digits{
+    display:flex; gap:min(3cqw,4cqh);
+    font-family:"Noto Serif SC",serif; font-weight:900; color:var(--ink);
+    font-size:min(34cqh, 26cqw); line-height:1; font-variant-numeric:tabular-nums;
+  }
+  .digits span{ display:block; min-width:.9em; text-align:center; }
+  .digits span.zero{ color:rgba(20,20,20,.16); }
+  .box-foot{ margin-top:2.6cqh; font-size:min(2.4cqh,1.9cqw); letter-spacing:.3em; color:rgba(20,20,20,.32); }
+  .box.hit{ animation:hit .5s ease; }
+  @keyframes hit{ 0%{transform:scale(1);} 40%{transform:scale(1.035);} 100%{transform:scale(1);} }
+  .box.hit::after{
+    content:""; position:absolute; inset:-5px; border-radius:26px;
+    border:5px solid var(--accent); animation:ring .6s ease forwards;
+  }
+  @keyframes ring{ from{ opacity:1; transform:scale(1);} to{ opacity:0; transform:scale(1.06);} }
+
+  /* 选奶娃 */
+  .pick h2{ font-size:min(5cqh,4cqw); font-weight:700; letter-spacing:.1em; margin-bottom:4cqh; }
+  .cards{ display:flex; gap:min(2.4cqw,2.4cqh); flex-wrap:nowrap; justify-content:center; align-items:stretch; }
+  .card{ height:min(46cqh,52cqw); }
+  .card{
+    width:min(17.5cqw,21cqh); padding:2cqh 1cqw 2.2cqh; border:4px solid rgba(20,20,20,.14);
+    border-radius:20px; background:#fff; cursor:pointer; transition:.16s;
+    display:flex; flex-direction:column; align-items:center; gap:1cqh; font-family:inherit;
+  }
+  .card:hover{ border-color:var(--ink); transform:translateY(-4px); }
+  .card.sel{ border-color:var(--accent); background:#fffaf0; }
+  .card img{ width:100%; flex:1 1 auto; min-height:0; max-height:30cqh; object-fit:contain; object-position:center; }
+  .card b{ font-size:min(2.2cqh,1.8cqw); font-weight:500; color:rgba(20,20,20,.55); }
+  .card.used{ opacity:.34; cursor:not-allowed; filter:grayscale(1); transform:none; }
+  .card.used:hover{ border-color:rgba(20,20,20,.14); transform:none; }
+  .card .tagby{ font-size:min(1.7cqh,1.4cqw); color:var(--red); }
+  .card.taken b{ color:var(--red); }
+
+  /* 惩罚 */
+  .punish{ text-align:center; }
+  .punish .who{ font-size:min(3cqh,2.4cqw); letter-spacing:.3em; color:rgba(20,20,20,.42); }
+  .punish .big{
+    font-family:"Noto Serif SC",serif; font-weight:900; color:var(--ink);
+    font-size:min(12cqh,9cqw); line-height:1.1; margin:1.4cqh 0 1cqh;
+  }
+  .punish .sub{ font-size:min(2.6cqh,2cqw); color:rgba(20,20,20,.45); letter-spacing:.14em; line-height:1.6; }
+  .punish.memeMode .big{ font-size:min(7cqh,5.4cqw); line-height:1.2; margin:1cqh 0 .8cqh; }
+  .punish.memeMode .sub{ font-size:min(2.2cqh,1.7cqw); }
+  .punish .memebox[hidden]{ display:none; }
+  .punish .memebox{ margin:2cqh auto 0; background:#fff; border:4px solid var(--ink);
+    border-radius:20px; padding:1.6cqh 2cqw; box-shadow:0 10px 0 rgba(20,20,20,.06); }
+  .punish .memebox img{ display:block; height:min(38cqh,30cqw); width:auto; }
+  .punish .pgbox[hidden]{ display:none; }
+  .punish .pgbox{ margin:1.4cqh auto 0; background:#fff; border:4px solid var(--ink);
+    border-radius:18px; padding:1cqh 1.2cqw; box-shadow:0 10px 0 rgba(20,20,20,.06); }
+  .punish .pgbox video{ display:block; height:min(40cqh,31cqw); width:auto; border-radius:10px; background:#111; cursor:pointer; }
+  .punish .pgctl{ display:flex; gap:1.2cqw; justify-content:center; margin-top:.9cqh; }
+  .punish .pgctl button{ font-family:inherit; font-size:min(2.2cqh,1.7cqw); padding:.7cqh 1.6cqw;
+    border-radius:8px; border:2px solid var(--ink); background:#fff; color:var(--ink); cursor:pointer; }
+  .punish .pgctl button:hover{ background:#fff8ea; }
+  @media (pointer:coarse){ .punish .pgctl button{ padding:1.4cqh 3cqw; font-size:min(2.8cqh,2.2cqw); } }
+  .punish.videoMode .big{ font-size:min(7cqh,5.4cqw); line-height:1.2; margin:.8cqh 0 .6cqh; }
+  .punish.videoMode .sub{ font-size:min(2.1cqh,1.6cqw); }
+  .punish .nw{ height:min(26cqh,22cqw); margin:1.6cqh auto 0; display:block;
+    filter:drop-shadow(0 10px 12px rgba(20,20,20,.12)); }
+  .playrow{ display:flex; align-items:center; gap:2cqw; margin-top:3cqh; }
+  .playbtn{
+    width:min(9cqh,7cqw); height:min(9cqh,7cqw); border-radius:50%;
+    border:4px solid var(--ink); background:#fff; cursor:pointer;
+    display:flex; align-items:center; justify-content:center;
+    font-size:min(3.4cqh,2.6cqw); color:var(--ink);
+  }
+  .playbtn:hover{ background:#fff8ea; }
+  .progress{ width:min(38cqw,52cqh); height:8px; border-radius:4px; background:rgba(20,20,20,.1); overflow:hidden; }
+  .progress i{ display:block; height:100%; width:0; background:var(--ink); }
+  .ptime{ font-size:min(2.2cqh,1.7cqw); color:rgba(20,20,20,.4); font-variant-numeric:tabular-nums; }
+
+  .hintbar{
+    position:absolute; left:0; right:0; bottom:0; padding:1.6cqh 2cqw;
+    display:flex; justify-content:center; gap:2.2cqw; flex-wrap:wrap;
+    font-size:min(1.9cqh,1.5cqw); color:rgba(20,20,20,.34); letter-spacing:.08em;
+    pointer-events:none; z-index:6;
+  }
+  .hintbar b{ font-weight:500; color:rgba(20,20,20,.5); }
+  .topbtns{ position:absolute; top:0; right:0; display:flex; gap:8px; padding:1.4cqh 1.6cqw; z-index:7; }
+  .topbtns a{ display:none; text-decoration:none; font-size:min(1.9cqh,1.5cqw); padding:.6cqh 1.4cqw;
+    border-radius:8px; border:2px solid rgba(20,20,20,.18); background:rgba(255,255,255,.7);
+    color:rgba(20,20,20,.55); }
+  body.in-play .topbtns a{ display:inline-block; }
+  .topbtns button{
+    font-family:inherit; font-size:min(1.9cqh,1.5cqw); padding:.6cqh 1.4cqw; border-radius:8px;
+    border:2px solid rgba(20,20,20,.18); background:rgba(255,255,255,.7);
+    color:rgba(20,20,20,.55); cursor:pointer;
+  }
+  .topbtns button:hover{ border-color:var(--ink); color:var(--ink); }
+
+  .kicker{ position:absolute; left:4cqw; top:3.4cqh; font-size:min(2cqh,1.5cqw);
+    letter-spacing:.4em; color:rgba(20,20,20,.26); font-weight:300; }
+  .kicker b{ color:rgba(20,20,20,.5); font-weight:500; }
+</style>
+</head>
+<body>
+
+<section class="screen">
+  <div class="kicker">互动 · <b>奶娃游戏</b></div>
+  <div class="topbtns">
+    <a id="btnBack" href="./index.html">← 返回主舞台</a>
+    <button id="btnFs">全屏 F</button>
+  </div>
+  <div class="hintbar">
+    <span><b>空格</b> 下一步</span><span><b>1–4</b> 选奶蛙</span>
+    <span><b>P</b> 暂停视频/歌</span><span><b>←</b> 回退</span><span><b>R</b> 重来</span><span><b>F</b> 全屏</span>
+  </div>
+
+  <!-- ========== 第一幕：抽人 ========== -->
+  <div class="view draw active" id="vDraw">
+    <div class="box" id="box">
+      <img class="nw" src="https://4mjaketvev65x.doubao.link/app/app_17myuzpnjv8/assets/n0.png" alt="奶蛙">
+      <div class="box-label">抽 人</div>
+      <div class="digits"><span id="d1" class="zero">0</span><span id="d2" class="zero">0</span></div>
+      <div class="box-foot" id="drawFoot">1 – 46 号</div>
+    </div>
+  </div>
+
+  <!-- ========== 第二幕：选奶娃 ========== -->
+  <div class="view pick" id="vPick">
+    <h2>选一只你的奶蛙</h2>
+    <div class="cards" id="cards">
+      <button class="card" data-i="0"><img src="https://4mjaketvev65x.doubao.link/app/app_17myuzpnjv8/assets/f1.png" alt="仰头捧腹"><b>仰头捧腹款</b></button>
+      <button class="card" data-i="1"><img src="https://4mjaketvev65x.doubao.link/app/app_17myuzpnjv8/assets/f2.png" alt="弯腰大笑"><b>弯腰大笑款</b></button>
+      <button class="card" data-i="2"><img src="https://4mjaketvev65x.doubao.link/app/app_17myuzpnjv8/assets/f3.png" alt="指着你笑"><b>指着你笑款</b></button>
+      <button class="card" data-i="3"><img src="https://4mjaketvev65x.doubao.link/app/app_17myuzpnjv8/assets/f4.png" alt="叉腰大笑"><b>叉腰大笑款</b></button>
+    </div>
+  </div>
+
+  <!-- ========== 第三幕：惩罚 ========== -->
+  <div class="view punish" id="vPunish">
+    <div class="who" id="pWho">10 号同学</div>
+    <div class="big" id="pTitle">唱《小跳蛙》</div>
+    <div class="sub" id="pSub">请上台演唱，全班一起唱也行</div>
+    <img class="nw" id="pImg" src="https://4mjaketvev65x.doubao.link/app/app_17myuzpnjv8/assets/n0.png" alt="">
+    <div class="memebox" id="pMemeBox" hidden>
+      <img id="pMeme" src="https://4mjaketvev65x.doubao.link/app/app_17myuzpnjv8/assets/meme_dan.png" alt="肥嘟嘟袋鼠">
+    </div>
+    <div class="pgbox" id="pVideoBox" hidden>
+      <video id="pVideo" src="https://4mjaketvev65x.doubao.link/app/app_17myuzpnjv8/assets/penguin.mp4" playsinline preload="metadata"></video>
+      <div class="pgctl">
+        <button id="pVBtn">❚❚ 暂停</button>
+        <button id="pVReplay">↺ 重播</button>
+      </div>
+    </div>
+    <div class="playrow">
+      <button class="playbtn" id="pPlay">▶</button>
+      <div class="progress"><i id="pFill"></i></div>
+      <div class="ptime" id="pTime">00:00</div>
+    </div>
+  </div>
+</section>
+
+<video id="vDogStatic" src="https://4mjaketvev65x.doubao.link/app/app_17myuzpnjv8/assets/dogrun.mp4" preload="none" hidden></video>
+<audio id="song" src="https://4mjaketvev65x.doubao.link/app/app_17myuzpnjv8/assets/xiaotiaowa.mp3" preload="metadata"></audio>
+<audio id="song2" src="https://4mjaketvev65x.doubao.link/app/app_17myuzpnjv8/assets/gongxifacai.mp3" preload="metadata"></audio>
+<audio id="laugh" src="https://4mjaketvev65x.doubao.link/app/app_17myuzpnjv8/assets/laugh.mp3" preload="auto"></audio>
+
+<script>
+/* ================= 配置：内定顺序 10 → 22 → 15 → 28 ================= */
+const ROSTER = [
+  { num:10, type:'sing', song:'小跳蛙', audio:'A', note:'内定' },
+  { num:22, type:'meme', note:'表情包', meme:'https://4mjaketvev65x.doubao.link/app/app_17myuzpnjv8/assets/meme_dan.png',
+    tip:'请上台模仿这个表情：双手举两下剪刀手、吐舌头，凶一点' },
+  { num:15, type:'video', video:'https://4mjaketvev65x.doubao.link/app/app_17myuzpnjv8/assets/dogrun.mp4',
+    title:'模仿「王黑犬跑步」', short:'模仿王黑犬跑步', lab:'王黑犬跑步 · 18s',
+    tip:'看大屏跑一个来回：手当蝴蝶翅膀上下扇、小腿倒得快、表情还得绷住' },
+  { num:28, type:'video', video:'https://4mjaketvev65x.doubao.link/app/app_17myuzpnjv8/assets/penguin.mp4',
+    title:'模仿「企鹅舞」', short:'模仿企鹅舞', lab:'企鹅舞 · 完整原片 2:35',
+    tip:'原片 2:35 是企鹅舞合集：跟着跳，跳熟一段就按「暂停」定格继续学（外八字碎步左右晃、双臂外展别抬过肩、肩膀跟着抖）' }
+];
+const NAIWA = [
+  { img:'https://4mjaketvev65x.doubao.link/app/app_17myuzpnjv8/assets/f1.png', name:'仰头捧腹款' },
+  { img:'https://4mjaketvev65x.doubao.link/app/app_17myuzpnjv8/assets/f2.png', name:'弯腰大笑款' },
+  { img:'https://4mjaketvev65x.doubao.link/app/app_17myuzpnjv8/assets/f3.png', name:'指着你笑款' },
+  { img:'https://4mjaketvev65x.doubao.link/app/app_17myuzpnjv8/assets/f4.png', name:'叉腰大笑款' }
+];
+
+/* ================= 状态 ================= */
+let idx = 0;
+let step = 'draw';
+let pickedImg = null;
+let rolling = false;
+
+const vDraw=document.getElementById('vDraw'), vPick=document.getElementById('vPick'), vPunish=document.getElementById('vPunish');
+const box=document.getElementById('box'), d1=document.getElementById('d1'), d2=document.getElementById('d2');
+const drawFoot=document.getElementById('drawFoot');
+const pWho=document.getElementById('pWho'), pTitle=document.getElementById('pTitle'), pImg=document.getElementById('pImg');
+const pSub=document.getElementById('pSub'), pMemeBox=document.getElementById('pMemeBox'), pMeme=document.getElementById('pMeme');
+const pVideoBox=document.getElementById('pVideoBox'), pVideo=document.getElementById('pVideo');
+const playRow=document.querySelector('.playrow');
+const song=document.getElementById('song');
+const song2=document.getElementById('song2');
+const vol=document.getElementById('vol') || { value: 80 };
+let cur=song;
+
+function show(view){
+  [vDraw,vPick,vPunish].forEach(v=>v.classList.remove('active'));
+  view.classList.add('active');
+}
+
+/* 奶蛙笑声：抽人、选蛙时各响一次 */
+const laugh = document.getElementById('laugh');
+function playLaugh(){
+  try{ laugh.pause(); laugh.currentTime = 0; laugh.play().catch(()=>{}); }catch(e){}
+}
+
+/* ================= 第一幕：抽人（内定，但过程看起来是真随机） ================= */
+function startDraw(){
+  if(rolling) return;
+  playLaugh();
+  step='draw'; show(vDraw);
+  const target = ROSTER[idx].num;
+  rolling = true;
+  drawFoot.textContent = '抽取中…';
+  d1.classList.add('zero'); d2.classList.add('zero');
+
+  const t0 = performance.now(), DUR = 2200;
+  function tick(){
+    const p = Math.min(1, (performance.now()-t0)/DUR);
+    if(p < 1){
+      setDigits(Math.floor(Math.random()*46)+1, false);
+      setTimeout(tick, 40 + 260*Math.pow(p,3));   // 越到后面越慢
+    } else {
+      finalize(target);
+    }
+  }
+  setTimeout(tick, 40);
+}
+
+function setDigits(n, zeroStyle){
+  const str = String(n).padStart(2,'0');
+  d1.textContent = str[0]; d2.textContent = str[1];
+  const placeholder = n === 0;
+  d1.classList.toggle('zero', placeholder || (zeroStyle && str[0]==='0'));
+  d2.classList.toggle('zero', placeholder);
+}
+
+function finalize(n){
+  rolling = false;
+  step = 'drawn';
+  setDigits(n, true);
+  drawFoot.textContent = '就是你！';
+  box.classList.add('hit');
+  setTimeout(()=>box.classList.remove('hit'), 700);
+}
+
+/* ================= 第二幕：选奶娃（一人一款，不可重复） ================= */
+const taken = {};              // 卡片序号 -> 学号
+function renderCards(){
+  document.querySelectorAll('#cards .card').forEach(c=>{
+    const i = +c.dataset.i, by = taken[i];
+    c.classList.toggle('used', by !== undefined);
+    c.classList.toggle('taken', by !== undefined);
+    let tag = c.querySelector('.tagby');
+    if(by !== undefined){
+      if(!tag){ tag = document.createElement('span'); tag.className='tagby'; c.appendChild(tag); }
+      tag.textContent = String(by).padStart(2,'0') + ' 号已选';
+    } else if(tag){ tag.remove(); }
+  });
+}
+function pickCard(i){
+  if(taken[i] !== undefined) return;
+  document.querySelectorAll('#cards .card').forEach(x=>x.classList.remove('sel'));
+  const c = document.querySelector('#cards .card[data-i="'+i+'"]');
+  if(!c) return;
+  c.classList.add('sel');
+  pickedImg = NAIWA[i].img;
+  taken[i] = ROSTER[idx].num;
+  playLaugh();
+  setTimeout(showPunish, 260);
+}
+function freeTake(){
+  const me = ROSTER[idx].num;
+  Object.keys(taken).forEach(k=>{ if(taken[k]===me) delete taken[k]; });
+}
+document.querySelectorAll('#cards .card').forEach(c=>{
+  c.addEventListener('click', ()=> pickCard(+c.dataset.i));
+});
+function showPick(){ step='pick'; show(vPick); renderCards(); }
+
+/* ================= 第三幕：惩罚 ================= */
+function showPunish(){
+  step='picked'; show(vPunish);
+  const r = ROSTER[idx];
+  pWho.textContent = String(r.num).padStart(2,'0') + ' 号同学';
+  const memeMode = r.type === 'meme';
+  const videoMode = r.type === 'video';
+  pTitle.textContent = memeMode ? '模仿「肥嘟嘟袋鼠」' : videoMode ? r.title : '唱《' + r.song + '》';
+  pSub.textContent = (memeMode || videoMode) ? r.tip : '请上台演唱，全班一起唱也行';
+  pMemeBox.hidden = !memeMode;
+  pVideoBox.hidden = !videoMode;
+  vPunish.classList.toggle('memeMode', memeMode);
+  vPunish.classList.toggle('videoMode', videoMode);
+  pImg.style.display = (memeMode || videoMode) ? 'none' : '';
+  playRow.style.display = (memeMode || videoMode) ? 'none' : '';
+  if(memeMode) pMeme.src = r.meme;
+  if(videoMode) loadVideo(r);
+  pImg.src = pickedImg || 'https://4mjaketvev65x.doubao.link/app/app_17myuzpnjv8/assets/n0.png';
+
+  cur = (memeMode || videoMode) ? null : song;
+  song.pause(); song2.pause(); song.currentTime = 0; song2.currentTime = 0;
+  setPlayIcon(false); resetProgress();
+}
+
+function toggleSong(){
+  if(cur === null) return;
+  if(cur.paused){ cur.play().catch(()=>{}); setPlayIcon(true); }
+  else { cur.pause(); setPlayIcon(false); }
+}
+
+/* ================= 下一步 ================= */
+function nextStep(){
+  if(step === 'draw' || step === 'done'){ startDraw(); return; }
+  if(step === 'drawn'){ showPick(); return; }
+  if(step === 'pick') return;                       // 等学生点奶蛙
+  if(step === 'picked'){
+    const r = ROSTER[idx];
+    if(r.type === 'video'){                          // 视频类：完整放一遍
+      loadVideo(r);
+      pVideo.currentTime = 0;
+      pVideo.play().catch(()=>{});
+      step='punish'; return;
+    }
+    if(r.type === 'sing'){ toggleSong(); step='punish'; return; }
+    step='punish'; return;                           // 表情包类：没有音视频
+  }
+  if(step === 'punish'){
+    pVideo.pause(); pVideo.currentTime = 0;
+    song.pause(); song2.pause(); song.currentTime = 0; song2.currentTime = 0;
+    setPlayIcon(false); resetProgress();
+    idx = (idx + 1) % ROSTER.length;
+    startDraw();
+  }
+}
+
+/* ================= 音频 ================= */
+function setPlayIcon(playing){ document.getElementById('pPlay').textContent = playing ? '❚❚' : '▶'; }
+const aTime=document.getElementById('aTime') || null;
+const pFill=document.getElementById('pFill'), pTime=document.getElementById('pTime');
+
+function applyVol(){ song.volume = vol.value/100; song2.volume = vol.value/100; }
+if(vol.addEventListener){ vol.addEventListener('input', applyVol); }
+applyVol();
+
+const fmt = s => !isFinite(s)?'00:00':String(Math.floor(s/60)).padStart(2,'0')+':'+String(Math.floor(s%60)).padStart(2,'0');
+function resetProgress(){
+  pFill.style.width='0%'; pTime.textContent='00:00';
+}
+function bindPlayer(a){
+  a.addEventListener('timeupdate', ()=>{
+    if(!cur || a !== cur) return;
+    const pct = a.duration ? a.currentTime/a.duration*100 : 0;
+    pFill.style.width = pct+'%';
+    pTime.textContent = fmt(a.currentTime);
+  });
+  a.addEventListener('ended', ()=>{
+    if(!cur || a !== cur) return;
+    setPlayIcon(false); pFill.style.width='100%';
+  });
+}
+bindPlayer(song); bindPlayer(song2);
+document.getElementById('pPlay').addEventListener('click', toggleSong);
+
+/* 视频：暂停 / 重播 / 点画面切换 */
+const pVBtn=document.getElementById('pVBtn');
+function syncVBtn(){ pVBtn.textContent = pVideo.paused ? '▶ 播放' : '❚❚ 暂停'; }
+function toggleVideo(){ if(pVideo.paused) pVideo.play().catch(()=>{}); else pVideo.pause(); }
+pVBtn.addEventListener('click', toggleVideo);
+document.getElementById('pVReplay').addEventListener('click', ()=>{ pVideo.currentTime=0; pVideo.play().catch(()=>{}); });
+pVideo.addEventListener('click', toggleVideo);
+pVideo.addEventListener('play', syncVBtn);
+pVideo.addEventListener('pause', syncVBtn);
+pVideo.addEventListener('ended', syncVBtn);
+
+function loadVideo(r){
+  if(!r || !r.video) return;
+  if(pVideo.getAttribute('src') !== r.video) pVideo.src = r.video;
+  pVideo.pause(); pVideo.currentTime = 0; pVideo.load(); syncVBtn();
+}
+
+/* ================= 重置 / 回退 / 全屏 ================= */
+function resetAll(){
+  pVideo.pause(); pVideo.currentTime = 0;
+  song.pause(); song2.pause(); song.currentTime = 0; song2.currentTime = 0;
+  setPlayIcon(false); resetProgress();
+  Object.keys(taken).forEach(k=>delete taken[k]);
+  idx = 0; step = 'draw'; setDigits(0, true); drawFoot.textContent = '1 – 46 号';
+  show(vDraw); renderCards();
+}
+function backStep(){
+  if(rolling) return;
+  if(step === 'punish' || step === 'picked'){
+    pVideo.pause(); pVideo.currentTime = 0;
+    song.pause(); song2.pause(); song.currentTime = 0; song2.currentTime = 0;
+    setPlayIcon(false); resetProgress();
+    freeTake(); pickedImg = null; showPick(); return;
+  }
+  if(step === 'pick'){ freeTake(); startDraw(); return; }
+  if(step === 'drawn'){ startDraw(); return; }
+}
+function toggleFs(){
+  const d = document.documentElement;
+  if(!document.fullscreenElement){
+    (d.requestFullscreen||d.webkitRequestFullscreen||function(){}).call(d);
+  } else { (document.exitFullscreen||document.webkitExitFullscreen||function(){}).call(document); }
+}
+document.getElementById('btnFs').addEventListener('click', toggleFs);
+
+/* ================= 键位（对齐主舞台手册） ================= */
+document.addEventListener('keydown', e=>{
+  const k = e.key.toLowerCase();
+  if(/^[1-4]$/.test(e.key)){ if(step === 'pick'){ e.preventDefault(); pickCard(+e.key - 1); } return; }
+  if(e.code === 'Space' || e.code === 'Enter' || e.code === 'ArrowRight' || e.code === 'NumpadEnter'){
+    e.preventDefault(); nextStep(); return;
+  }
+  if(e.code === 'ArrowLeft' || e.key === 'Escape'){ e.preventDefault(); backStep(); return; }
+  if(k === 'p'){ e.preventDefault(); if(ROSTER[idx].type === 'video') toggleVideo(); else toggleSong(); return; }
+  if(k === 'f'){ e.preventDefault(); toggleFs(); return; }
+  if(k === 'r'){ e.preventDefault(); resetAll(); return; }
+});
+
+/* 在 /main/play/ 里放映时显示「返回主舞台」 */
+if(location.pathname.indexOf('/play/') > -1){ document.body.classList.add('in-play'); }
+
+renderCards();
+setDigits(0,true);
+</script>
+</body>
+</html>
