@@ -20,6 +20,13 @@
   #stageB { visibility: hidden; }
 
   .scene { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 6vh 8vw; }
+  .scene::before { content: ''; position: absolute; inset: 0; pointer-events: none;
+    background:
+      radial-gradient(260px 130px at 14% 18%, rgba(255,200,120,.07), transparent 70%),
+      radial-gradient(340px 150px at 86% 78%, rgba(255,120,90,.06), transparent 70%),
+      radial-gradient(220px 110px at 78% 12%, rgba(255,220,150,.05), transparent 70%); }
+  .scene::after { content: ''; position: absolute; inset: 2.6vh 3.4vw; pointer-events: none;
+    border: 1px solid rgba(232,184,75,.20); border-radius: 6px; }
   .bg-0 { background: radial-gradient(1200px 700px at 50% 18%, #4a1218 0%, #100608 70%); }
   .bg-1 { background: radial-gradient(1200px 700px at 28% 80%, #4a3008 0%, #100608 70%); }
   .bg-2 { background: radial-gradient(1200px 700px at 72% 28%, #43102e 0%, #100608 70%); }
@@ -45,6 +52,42 @@
   .ph .mid { color: var(--gold); }
   video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #000; }
 
+  /* 元旦装饰 */
+  #vig { position: fixed; inset: 0; z-index: 2; pointer-events: none;
+         background: radial-gradient(130% 95% at 50% 118%, rgba(217,43,29,.30) 0%, transparent 52%); }
+  .lantern { position: fixed; top: 0; z-index: 4; width: 100px; height: 150px; pointer-events: none;
+             transform-origin: 50% 0; animation: sway 5.5s ease-in-out infinite alternate; }
+  .lantern.l { left: 3.2vw; }
+  .lantern.r { right: 3.2vw; animation-delay: -2.7s; }
+  .lantern::before { content: ''; position: absolute; left: 50%; top: 0; width: 2px; height: 26px;
+                     background: linear-gradient(#8a5a12, #f0c766); transform: translateX(-50%); }
+  .lantern b { position: absolute; left: 50%; top: 24px; transform: translateX(-50%);
+               width: 78px; height: 66px; border-radius: 50% / 47%;
+               background:
+                 repeating-linear-gradient(90deg, rgba(0,0,0,.16) 0 2px, transparent 2px 13px),
+                 radial-gradient(ellipse at 50% 32%, #ff7a52 0%, #e3321f 58%, #93130a 100%);
+               box-shadow: 0 0 36px rgba(255,100,64,.5), inset 0 -10px 16px rgba(0,0,0,.3); }
+  .lantern b::after { content: '福'; position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%);
+                      color: #ffd98a; font-size: 26px; font-family: "KaiTi", "STKaiti", serif;
+                      text-shadow: 0 0 10px rgba(255,180,80,.9); }
+  .lantern u { position: absolute; left: 50%; top: 90px; transform: translateX(-50%);
+               width: 36px; height: 6px; background: #f0c766; border-radius: 3px; text-decoration: none; }
+  .lantern u::after { content: ''; position: absolute; left: 50%; top: 6px; transform: translateX(-50%);
+                      width: 12px; height: 34px;
+                      background: repeating-linear-gradient(90deg, #d92b1d 0 2px, #a01508 2px 4px);
+                      border-radius: 0 0 4px 4px; }
+  @keyframes sway { from { transform: rotate(4deg); } to { transform: rotate(-4deg); } }
+  .couplet { position: fixed; top: 50%; z-index: 4; transform: translateY(-50%); pointer-events: none;
+             writing-mode: vertical-rl; letter-spacing: .45em; font-family: "KaiTi", "STKaiti", serif;
+             font-size: clamp(17px, 2vw, 28px); color: #ffd98a; padding: 20px 9px;
+             background: linear-gradient(180deg, rgba(165,22,12,.88), rgba(115,9,5,.88));
+             border: 1px solid rgba(240,199,102,.55); border-radius: 6px;
+             text-shadow: 0 0 14px rgba(255,180,80,.65);
+             box-shadow: 0 0 24px rgba(0,0,0,.35), inset 0 0 18px rgba(255,120,60,.18); }
+  .couplet.cl { left: 1.6vw; }
+  .couplet.cr { right: 1.6vw; }
+  @media (max-width: 900px) { .couplet, .lantern { display: none; } }
+
   /* HUD */
   #hud { position: fixed; z-index: 5; left: 0; right: 0; top: 0; display: flex; justify-content: space-between; padding: 14px 20px; font-size: 13px; color: rgba(255,236,205,.6); opacity: 0; transition: opacity .3s; pointer-events: none; text-shadow: 0 1px 6px #000; }
   body:hover #hud { opacity: 1; }
@@ -63,6 +106,11 @@
 <canvas id="fw"></canvas>
 <div id="stageA"></div>
 <div id="stageB"></div>
+<div id="vig"></div>
+<div class="lantern l"><b></b><u></u></div>
+<div class="lantern r"><b></b><u></u></div>
+<div class="couplet cl">元旦快乐</div>
+<div class="couplet cr">万象更新</div>
 
 <div id="hud">
   <div id="hudLeft">—</div>
@@ -71,7 +119,7 @@
     <span id="roomCode"></span>
   </div>
 </div>
-<div id="hint">空格/→ 下一页 · ← 上一页 · F 全屏 · 数字键跳章</div>
+<div id="hint">空格/→ 下一页 · ← 上一页 · F 全屏 · 数字键跳章 · L 载入节目包</div>
 <div id="gateTip" style="display:none">正在校验访问权限…</div>
 
 <script>
@@ -89,7 +137,7 @@ if (sessionStorage.getItem('mj21_gate') !== '1') {
 // dur: auto 模式停留毫秒数
 // bg: 0-3 背景预设
 // ============================================================
-const SCENES = [
+let SCENES = [
   // —— 暖场(在本章内循环,直到你手动翻页)——
   { ch: '暖场', mode: 'auto', loop: true, dur: 9000, bg: 0, kicker: '2026 → 2027', title: '元旦联欢会', sub: '即将开始 · 敬请期待' },
   { ch: '暖场', mode: 'auto', loop: true, dur: 9000, bg: 1, kicker: 'A PAGE OF MEMORY', title: '节目筹备中', sub: '把你的期待留到今晚' },
@@ -98,12 +146,12 @@ const SCENES = [
   { ch: '开场', mode: 'auto', dur: 6000, bg: 0, kicker: '2027', title: '元旦联欢会', sub: '正式开始' },
   // —— 节目单 1-10(LiDL=07李鼎良已填为负责人;R4L 待确认后改;开演前把 ____ 填上)——
   { ch: '节目', mode: 'manual', bg: 2, kicker: '节目一', title: '奶龙', sub: '负责人:李鼎良 · 表演:____(待填)', note: '' },
-  { ch: '节目', mode: 'manual', bg: 2, kicker: '节目二', title: '狼', sub: '负责人:李鼎良 · 表演:____(待填)', note: '' },
-  { ch: '节目', mode: 'manual', bg: 3, kicker: '节目三', title: '街舞', sub: '负责人:R4L · 表演:____(待填)', note: '' },
-  { ch: '节目', mode: 'manual', bg: 2, kicker: '节目四', title: '橘', sub: '负责人:李鼎良 · 表演:____(待填)', note: '' },
+  { ch: '节目', mode: 'manual', bg: 2, kicker: '节目二', title: '《新·狼》', sub: '舞台剧 · 01陈浩宇 15石镓齐 28陈芊妤 33汲欣然 36刘雨昕 44周奕含', note: '负责人:李鼎良 · 约 15 分钟' },
+  { ch: '节目', mode: 'manual', bg: 3, kicker: '节目三', title: '街舞', sub: '舞蹈 · 06柯伟昊', note: '负责人:R4L' },
+  { ch: '节目', mode: 'manual', bg: 2, kicker: '节目四', title: '橘子酸', sub: '歌曲 · 15石镓齐 28陈芊妤 33汲欣然', note: '负责人:李鼎良 · 约 3 分钟' },
   { ch: '游戏', mode: 'manual', bg: 3, kicker: '互动一', title: 'NUM BOMB · 数字炸弹', sub: '负责人:R4L · 参与:____(待填)', note: '规则:____(待填)' },
-  { ch: '节目', mode: 'manual', bg: 2, kicker: '节目五', title: 'Ai', sub: '负责人:R4L · 表演:____(待填)', note: '' },
-  { ch: '节目', mode: 'manual', bg: 3, kicker: '节目六', title: 'Piano 独奏', sub: '约 8 分钟 · 负责人:李鼎良 · 表演:____(待填)', note: '' },
+  { ch: '节目', mode: 'manual', bg: 2, kicker: '节目五', title: 'AI 短片', sub: '23包可寒 · 约 8 分钟', note: '负责人:R4L' },
+  { ch: '节目', mode: 'manual', bg: 3, kicker: '节目六', title: '钢琴', sub: '乐器演奏 · 42杨卓尔 · 约 8 分钟', note: '负责人:李鼎良' },
   { ch: '节目', mode: 'manual', bg: 2, kicker: '节目七', title: '天建国', sub: '负责人:李鼎良 · 表演:____(待填)', note: '' },
   { ch: '游戏', mode: 'manual', bg: 3, kicker: '互动二', title: '抢椅子', sub: 'BGM: Mad Piano Party · R4L', note: '人数/规则:____(待填)' },
   { ch: '游戏', mode: 'manual', bg: 3, kicker: '互动三', title: '剥水果', sub: '负责人:R4L · 参与:____(待填)', note: '规则:____(待填)' },
@@ -141,23 +189,24 @@ addEventListener('resize', snowResize); snowResize();
 // —— 元旦烟花(轻量 2D,金/红/白三色)——
 const fwC = document.getElementById('fw'), fctx = fwC.getContext('2d');
 let sparks = [];
+let dust = Array.from({ length: 46 }, () => ({ x: Math.random() * innerWidth, y: Math.random() * innerHeight, r: .6 + Math.random() * 1.5, s: .06 + Math.random() * .16, d: Math.random() * 6 }));
 function fwResize() { fwC.width = innerWidth; fwC.height = innerHeight; }
 addEventListener('resize', fwResize); fwResize();
 function burst(x, y) {
-  const n = 36 + Math.floor(Math.random() * 26);
+  const n = 62 + Math.floor(Math.random() * 34);
   for (let i = 0; i < n; i++) {
-    const a = Math.PI * 2 * i / n + Math.random() * .3, sp = 1.4 + Math.random() * 2.8;
+    const a = Math.PI * 2 * i / n + Math.random() * .3, sp = 1.6 + Math.random() * 3.6;
     sparks.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp,
-      life: 55 + Math.random() * 35, max: 90,
-      color: Math.random() < .55 ? '#f0c766' : (Math.random() < .5 ? '#ff6b5e' : '#fff2d0') });
+      life: 65 + Math.random() * 45, max: 110, r: 1.4 + Math.random() * 1.2,
+      color: Math.random() < .5 ? '#f0c766' : (Math.random() < .5 ? '#ff6b5e' : (Math.random() < .5 ? '#fff2d0' : '#ff9ecb')) });
   }
 }
 function celebrate() {
-  for (let k = 0; k < 3; k++) {
+  for (let k = 0; k < 5; k++) {
     setTimeout(() => burst(innerWidth * (0.2 + Math.random() * 0.6), innerHeight * (0.12 + Math.random() * 0.3)), k * 180);
   }
 }
-setInterval(() => { if (!document.hidden) burst(innerWidth * (0.15 + Math.random() * 0.7), innerHeight * (0.1 + Math.random() * 0.35)); }, 3200);
+setInterval(() => { if (!document.hidden) burst(innerWidth * (0.15 + Math.random() * 0.7), innerHeight * (0.1 + Math.random() * 0.35)); }, 2600);
 setTimeout(() => burst(innerWidth / 2, innerHeight * 0.25), 600);
 (function fwTick() {
   fctx.clearRect(0, 0, fwC.width, fwC.height);
@@ -167,7 +216,14 @@ setTimeout(() => burst(innerWidth / 2, innerHeight * 0.25), 600);
     p.x += p.vx; p.y += p.vy; p.vy += .02; p.vx *= .985; p.vy *= .985; p.life--;
     fctx.globalAlpha = Math.max(p.life / p.max, 0);
     fctx.fillStyle = p.color;
-    fctx.beginPath(); fctx.arc(p.x, p.y, 1.6, 0, 7); fctx.fill();
+    fctx.beginPath(); fctx.arc(p.x, p.y, p.r, 0, 7); fctx.fill();
+  }
+  fctx.fillStyle = '#f0c766';
+  for (const p of dust) {
+    p.d += .004; p.x += Math.sin(p.d) * .25; p.y -= p.s;
+    if (p.y < -4) { p.y = innerHeight + 4; p.x = Math.random() * innerWidth; }
+    fctx.globalAlpha = .3;
+    fctx.beginPath(); fctx.arc(p.x, p.y, p.r, 0, 7); fctx.fill();
   }
   fctx.globalAlpha = 1; fctx.globalCompositeOperation = 'source-over';
   requestAnimationFrame(fwTick);
@@ -256,6 +312,7 @@ addEventListener('keydown', e => {
     const t = SCENES.findIndex(s => s.ch === chs[+e.code.slice(5) - 1]);
     if (t >= 0) go(t);
   }
+  else if (e.code === 'KeyL') pickZip();
 });
 
 // —— 状态广播给所有已连接的辅助端(控制器 + 调参台) ——
@@ -286,6 +343,74 @@ const ICE = { iceServers: [
 // —— P2P 主机端:每个辅助端一个独立通道 ——
 // conns: [{ code, role: 'ctrl'|'tune', pc, dc }]
 const conns = [];
+
+// —— 节目包:同目录 program.zip,内含 scenes.json + 可选媒体(src 写 zip:media/xx.mp4)——
+async function unzip(buf) {
+  const dv = new DataView(buf);
+  let eocd = -1;
+  for (let i = dv.byteLength - 22; i >= 0 && i >= dv.byteLength - 66000; i--) {
+    if (dv.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
+  }
+  if (eocd < 0) throw '不是 zip 文件';
+  const count = dv.getUint16(eocd + 10, true);
+  let p = dv.getUint32(eocd + 16, true);
+  const dec = new TextDecoder();
+  const files = {};
+  for (let n = 0; n < count; n++) {
+    if (dv.getUint32(p, true) !== 0x02014b50) break;
+    const method = dv.getUint16(p + 10, true);
+    const csize = dv.getUint32(p + 20, true);
+    const nlen = dv.getUint16(p + 28, true), elen = dv.getUint16(p + 30, true), clen = dv.getUint16(p + 32, true);
+    const lho = dv.getUint32(p + 42, true);
+    const name = dec.decode(new Uint8Array(buf, p + 46, nlen));
+    p += 46 + nlen + elen + clen;
+    if (name.endsWith('/')) continue;
+    const dataStart = lho + 30 + dv.getUint16(lho + 26, true) + dv.getUint16(lho + 28, true);
+    const raw = new Uint8Array(buf, dataStart, csize);
+    if (method === 0) files[name] = raw;
+    else if (method === 8) {
+      const ds = new DecompressionStream('deflate-raw');
+      files[name] = new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(ds)).arrayBuffer());
+    } else throw 'zip 压缩方式不支持';
+  }
+  return files;
+}
+
+async function applyZip(files) {
+  const sj = files['scenes.json'];
+  if (!sj) return false;
+  let arr;
+  try { arr = JSON.parse(new TextDecoder().decode(sj)); } catch { throw 'scenes.json 不是合法 JSON(注意要用双引号)'; }
+  if (!Array.isArray(arr) || !arr.length) throw 'scenes.json 是空数组';
+  for (const s of arr) {
+    if (s.src && s.src.startsWith('zip:')) {
+      const entry = files[s.src.slice(4)];
+      if (entry) s.src = URL.createObjectURL(new Blob([entry]));
+    }
+  }
+  SCENES = arr;
+  return true;
+}
+
+function pushProgram() {
+  const msg = JSON.stringify({ type: 'scenes', items: SCENES.map((s, i) => ({ i, ch: s.ch, title: s.title, mode: s.mode })) });
+  conns.forEach(c => { if (c.dc && c.dc.readyState === 'open') c.dc.send(msg); });
+  if (cur >= 0) broadcastState(cur);
+}
+
+function pickZip() {
+  const inp = document.createElement('input');
+  inp.type = 'file'; inp.accept = '.zip,application/zip';
+  inp.onchange = async () => {
+    const f = inp.files[0];
+    if (!f) return;
+    try {
+      if (await applyZip(await unzip(await f.arrayBuffer()))) { go(0); pushProgram(); }
+      else alert('zip 里没有 scenes.json');
+    } catch (e) { alert('节目包读取失败:' + e); }
+  };
+  inp.click();
+}
 
 function handleCmd(m) {
   if (m.type === 'next') next();
@@ -370,6 +495,12 @@ async function makeConn(role) {
     if (t.values) Object.assign(TUNE, t.values);
   } catch {}
   snowResize();
+
+  // 节目资源:优先读同目录 program.zip,没有或读错就用内置节目单
+  try {
+    const r = await fetch('program.zip', { cache: 'no-store' });
+    if (r.ok) await applyZip(await unzip(await r.arrayBuffer()));
+  } catch (e) { console.warn('program.zip 未载入,使用内置节目单:', e); }
 
   const ctrl = await makeConn('ctrl');
   const tune = await makeConn('tune');

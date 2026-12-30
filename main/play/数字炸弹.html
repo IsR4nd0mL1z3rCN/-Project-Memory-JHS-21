@@ -821,12 +821,12 @@ h1.title::after{right:-6px;}
     })) return;
     await demoTypeStr('95'); if(!alive()) return;
     demoLock(95, FSTART);
-    await sleep(600); if(!alive()) return;
+    await sleep(1500); if(!alive()) return;
     $('demo-player').textContent = '第 2';
     await demoTypeStr('99'); if(!alive()) return;
     $('demo-nums').children[FBOMB].classList.add('bomb-flash');
     document.querySelector('.demo-inner').classList.add('shake');
-    await sleep(680); if(!alive()) return;
+    await sleep(1500); if(!alive()) return;
     document.querySelector('.demo-inner').classList.remove('shake');
     if(!await say('💥 <b class="bad">决赛轮结束！</b>之后无法再进行下一轮，只能回到首页', 1800)) return;
 
