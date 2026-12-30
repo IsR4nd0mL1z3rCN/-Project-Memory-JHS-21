@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>《新·狼》· 音效放映</title>
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Serif+SC:wght@400;600;900&family=Noto+Sans+SC:wght@300;400;500&display=swap">
+<style>
+  audio{ display:none; }
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  body{ -webkit-user-select:none; user-select:none; }
+  html,body{ height:100%; }
+  body{
+    background:#ffffff;
+    padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+    font-family:"Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+    overflow:hidden;
+  }
+
+  .screen{
+    position:relative; height:100vh; height:100dvh;
+    display:flex; align-items:center; justify-content:center;
+    background:#ffffff; overflow:hidden;
+    container-type:size;
+  }
+  .wolf{
+    font-family:"Noto Serif SC","Songti SC","STSong",serif;
+    font-weight:900;
+    font-size:clamp(90px, 40vw, 720px);
+    font-size:min(76cqh, 56cqw);
+    line-height:.9;
+    color:#000000;
+    letter-spacing:-.02em;
+    user-select:none;
+    position:relative; z-index:2;
+  }
+  .kicker{ position:absolute; left:48px; top:40px; z-index:3;
+    font-size:12px; letter-spacing:.42em; color:rgba(0,0,0,.28); font-weight:300; }
+  .kicker b{ color:rgba(0,0,0,.55); font-weight:500; letter-spacing:.2em; }
+  .since{ position:absolute; left:48px; bottom:38px; z-index:3;
+    display:flex; align-items:center; gap:10px;
+    font-size:11px; letter-spacing:.16em; color:rgba(0,0,0,.26); }
+  .since i{ display:block; width:26px; height:1px; background:rgba(0,0,0,.26); }
+
+  /* 舞台提示条：只有操作的人看得见，双击大屏或按 H 可隐藏 */
+  .hudbar{
+    position:absolute; left:0; right:0; bottom:0; z-index:6;
+    display:flex; align-items:center; gap:min(2cqw,18px); flex-wrap:wrap;
+    padding:1.6cqh 2.4cqw; font-size:min(2.1cqh,1.5cqw);
+    color:rgba(20,20,20,.45); letter-spacing:.06em;
+    background:linear-gradient(180deg, rgba(255,255,255,0), rgba(255,255,255,.94) 45%);
+  }
+  .hudbar.hide{ display:none; }
+  .hudbar .hdot{ width:.8em; height:.8em; border-radius:50%; display:inline-block; }
+  .hudbar .hdot.now{ background:#3fbf6f; }
+  .hudbar .hdot.next{ background:#c8403c; }
+  .hudbar b{ font-weight:600; color:rgba(20,20,20,.78); }
+  .hudbar .sep{ opacity:.4; }
+  .hudbar .hbar{ flex:1 1 20%; min-width:8em; height:4px; border-radius:2px; background:rgba(20,20,20,.12); overflow:hidden; }
+  .hudbar .hbar i{ display:block; height:100%; width:0; background:rgba(20,20,20,.55); }
+  .hudbar .hkeys{ opacity:.55; }
+  @media (max-width:900px){ .kicker{ left:24px; top:20px; font-size:10px; } .since{ left:24px; bottom:56px; font-size:10px; } }
+</style>
+</head>
+<body>
+
+<section class="screen">
+  <div class="kicker">节目 <b>05</b></div>
+  <div class="wolf">狼</div>
+  <div class="since"><i></i>新·狼</div>
+
+  <div class="hudbar" id="hudbar">
+    <i class="hdot now"></i><b id="hbNowNo">—</b><span id="hbNow">未开始</span>
+    <span class="sep">|</span>
+    <i class="hdot next"></i><span id="hbNext">—</span>
+    <div class="hbar"><i id="hbFill"></i></div>
+    <span id="hbTime">00:00</span>
+    <span class="hkeys">空格 播/停 · ←→ 上/下一条 · Esc 停 · R 重置 · ↑↓ 音量 · H 隐藏 · F 全屏</span>
+  </div>
+</section>
+
+<!-- ====== 音频（静态引用；素材为公开 CDN 地址，可直接播放） ====== -->
+<audio id="t01" src="https://4mjaketvev65x.doubao.link/app/app_17mya7dxdq9/assets/t01.mp3" preload="metadata"></audio>
+<audio id="t02" src="https://4mjaketvev65x.doubao.link/app/app_17mya7dxdq9/assets/t02.mp3" preload="metadata"></audio>
+<audio id="t03" src="https://4mjaketvev65x.doubao.link/app/app_17mya7dxdq9/assets/t03.mp3" preload="metadata"></audio>
+<audio id="t04" src="https://4mjaketvev65x.doubao.link/app/app_17mya7dxdq9/assets/t04.mp3" preload="metadata"></audio>
+<audio id="t05" src="https://4mjaketvev65x.doubao.link/app/app_17mya7dxdq9/assets/t05.mp3" preload="metadata"></audio>
+<audio id="t06" src="https://4mjaketvev65x.doubao.link/app/app_17mya7dxdq9/assets/t06.mp3" preload="metadata"></audio>
+<audio id="t07" src="https://4mjaketvev65x.doubao.link/app/app_17mya7dxdq9/assets/t07.mp3" preload="metadata"></audio>
+<audio id="t08" src="https://4mjaketvev65x.doubao.link/app/app_17mya7dxdq9/assets/t08.mp3" preload="metadata"></audio>
+<audio id="t09" src="https://4mjaketvev65x.doubao.link/app/app_17mya7dxdq9/assets/t09.mp3" preload="metadata"></audio>
+<audio id="v1" src="https://4mjaketvev65x.doubao.link/app/app_17mya7dxdq9/assets/v1.mp3" preload="metadata"></audio>
+<audio id="v2" src="https://4mjaketvev65x.doubao.link/app/app_17mya7dxdq9/assets/v2.mp3" preload="metadata"></audio>
+<audio id="v3" src="https://4mjaketvev65x.doubao.link/app/app_17mya7dxdq9/assets/v3.mp3" preload="metadata"></audio>
+
+<script>
+/* ===== 数据：严格按剧本演出先后顺序编号 1–12 ===== */
+const CUES = [
+  { id:'t01', no:'1',  name:'光遇命苦简谱',         hint:'屠夫上场（鲍旁白念完）' },
+  { id:'t02', no:'2',  name:'求求着老天爷·情根儿',   hint:'汲说完「？啥」' },
+  { id:'t03', no:'3',  name:'绷住不是尽头',         hint:'陈石上场那一刻（嗅肉之前）' },
+  { id:'t08', no:'4',  name:'走马锣鼓的开头',       hint:'剧本「音乐3」＝交换眼神后开始跟踪' },
+  { id:'t04', no:'5',  name:'严苛的训练',           hint:'石喊「嗷呜！——（追）」之后' },
+  { id:'v1',  no:'6',  name:'豆包：请问可以帮到您什么？', hint:'汲「豆包豆包！」之后' },
+  { id:'v2',  no:'7',  name:'豆包：抱歉呢亲亲……',    hint:'汲「帮我删除这两只狼」之后' },
+  { id:'v3',  no:'8',  name:'豆包：咔',             hint:'汲「快快快！」之后' },
+  { id:'t05', no:'9',  name:'来杯好茶摇一摇',       hint:'石说完「上古巫术」之后' },
+  { id:'t06', no:'10', name:'惹我绷绷强·熊出没',     hint:'麦场旁白之后（乌鸦叫之前）' },
+  { id:'t07', no:'11', name:'MVP结算画面',          hint:'「（MVP胜利结算）」之后' },
+  { id:'t09', no:'12', name:'We did it',           hint:'陈石开始跳舞' }
+];
+
+const ORDER = CUES.map(c => c.id);
+const audios = {}, byId = {};
+CUES.forEach(c => { audios[c.id] = document.getElementById(c.id); byId[c.id] = c; });
+
+let played = new Set();
+let curIndex = -1;
+let volume = 0.85;
+
+const hudbar = document.getElementById('hudbar');
+const hbNowNo = document.getElementById('hbNowNo'), hbNow = document.getElementById('hbNow');
+const hbNext = document.getElementById('hbNext'), hbFill = document.getElementById('hbFill'), hbTime = document.getElementById('hbTime');
+
+function applyVol(){ Object.values(audios).forEach(a => a.volume = volume); }
+applyVol();
+
+const fmt = s => !isFinite(s) ? '00:00'
+  : String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(Math.floor(s % 60)).padStart(2, '0');
+
+/* 状态：绿＝现在该播、红＝下一条、黄＝待播、灰＝已播 */
+function paintDots(){
+  const pending = ORDER.filter(id => !played.has(id));
+  const nc = pending[0] ? byId[pending[0]] : null;
+  const nx = pending[1] ? byId[pending[1]] : null;
+  hbNowNo.textContent = nc ? '第 ' + nc.no + ' 条' : '全部播完';
+  hbNow.textContent = nc ? nc.name : '';
+  hbNext.textContent = nx ? '下一条 ' + nx.no + ' · ' + nx.name + '（' + nx.hint + '）' : '已是最后一条';
+}
+
+function stopOthers(keepId){
+  Object.entries(audios).forEach(([id, a]) => {
+    if(id !== keepId){ a.pause(); a.currentTime = 0; }
+  });
+}
+
+function playCue(index){
+  if(index < 0 || index >= ORDER.length) return;
+  const id = ORDER[index];
+  const a = audios[id];
+  stopOthers(id);
+  if(curIndex >= 0 && curIndex !== index) played.add(ORDER[curIndex]);
+  curIndex = index;
+  a.currentTime = 0;
+  a.play().catch(() => {});
+  paintDots();
+}
+
+function togglePlay(){
+  if(curIndex < 0){ playCue(0); return; }
+  const a = audios[ORDER[curIndex]];
+  if(a.paused) a.play().catch(() => {});
+  else a.pause();
+}
+
+function stopCur(){
+  if(curIndex < 0) return;
+  const a = audios[ORDER[curIndex]];
+  a.pause(); a.currentTime = 0;
+  hbTime.textContent = '00:00 / ' + fmt(a.duration);
+  hbFill.style.width = '0%';
+}
+
+Object.entries(audios).forEach(([id, a]) => {
+  a.addEventListener('timeupdate', () => {
+    if(curIndex >= 0 && ORDER[curIndex] === id){
+      hbTime.textContent = fmt(a.currentTime) + ' / ' + fmt(a.duration);
+      hbFill.style.width = (a.duration ? a.currentTime / a.duration * 100 : 0) + '%';
+    }
+  });
+  a.addEventListener('ended', () => {       // 播完只停，不自动接下一首
+    played.add(id);
+    hbFill.style.width = '100%';
+    paintDots();
+  });
+});
+
+/* 键位：空格 播/停 · → 下一条 · ← 上一条 · Esc 停止 · R 重置 · ↑↓ 音量 · H 隐藏提示条 · F 全屏 */
+document.addEventListener('keydown', e => {
+  const k = e.key.toLowerCase();
+  if(e.code === 'Space' || e.code === 'Enter'){ e.preventDefault(); togglePlay(); }
+  else if(e.key === 'ArrowRight'){ e.preventDefault(); playCue((curIndex + 1) % ORDER.length); }
+  else if(e.key === 'ArrowLeft'){ e.preventDefault(); playCue((curIndex - 1 + ORDER.length) % ORDER.length); }
+  else if(e.key === 'Escape'){ e.preventDefault(); stopCur(); }
+  else if(k === 'r'){ e.preventDefault(); played.clear(); paintDots(); hbFill.style.width = '0%'; hbTime.textContent = '00:00'; }
+  else if(k === 'h'){ e.preventDefault(); hudbar.classList.toggle('hide'); }
+  else if(k === 'f'){ e.preventDefault(); toggleFs(); }
+  else if(e.key === 'ArrowUp' || e.key === 'ArrowDown'){
+    e.preventDefault();
+    volume = Math.min(1, Math.max(0, volume + (e.key === 'ArrowUp' ? .05 : -.05)));
+    applyVol();
+  }
+});
+
+function toggleFs(){
+  const d = document.documentElement;
+  if(!document.fullscreenElement){
+    (d.requestFullscreen || d.webkitRequestFullscreen || d.mozRequestFullScreen || function(){}).call(d);
+  } else {
+    (document.exitFullscreen || document.webkitExitFullscreen || function(){}).call(document);
+  }
+}
+
+/* 触屏（平板）：双击大屏切换提示条；点极左/极右边缘＝上一条/下一条 */
+let lastTap = 0;
+document.querySelector('.screen').addEventListener('touchend', e => {
+  if(e.target.closest('button')) return;
+  const now = Date.now();
+  if(now - lastTap < 320){ hudbar.classList.toggle('hide'); lastTap = 0; return; }
+  lastTap = now;
+  const w = window.innerWidth, x = e.changedTouches[0].clientX;
+  if(x < w * 0.18) playCue((curIndex - 1 + ORDER.length) % ORDER.length);
+  else if(x > w * 0.82) playCue((curIndex + 1) % ORDER.length);
+}, { passive:true });
+
+paintDots();
+</script>
+</body>
+</html>
