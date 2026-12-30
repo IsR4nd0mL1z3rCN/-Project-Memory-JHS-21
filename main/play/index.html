@@ -77,17 +77,24 @@ if (sessionStorage.getItem('mj21_gate') !== '1') {
 // bg: 0-3 背景预设
 // ============================================================
 const SCENES = [
-  // —— 暖场(循环,直到你翻页)——
+  // —— 暖场(在本章内循环,直到你手动翻页)——
   { ch: '暖场', mode: 'auto', loop: true, dur: 9000, bg: 0, kicker: '2026 → 2027', title: '元旦联欢会', sub: '即将开始 · 敬请期待' },
   { ch: '暖场', mode: 'auto', loop: true, dur: 9000, bg: 1, kicker: 'A PAGE OF MEMORY', title: '节目筹备中', sub: '把你的期待留到今晚' },
-  // —— 开场视频(填 src 后自动播放,播完自动进下一页)——
-  { ch: '开场', mode: 'auto', type: 'video', bg: 0, src: '', title: '开场视频', note: '占位:在 SCENES 配置里给本页填 src(相对路径或 R2 地址),换成真视频后此卡片自动消失' },
+  // —— 开场 ——
+  { ch: '开场', mode: 'auto', type: 'video', bg: 0, src: '', title: '开场视频', note: '占位:在 SCENES 里给本页填 src(相对路径或 R2 地址)即自动播放,播完自动翻页' },
   { ch: '开场', mode: 'auto', dur: 6000, bg: 0, kicker: '2027', title: '元旦联欢会', sub: '正式开始' },
-  // —— 节目 / 游戏(手动翻页)——
-  { ch: '节目', mode: 'manual', bg: 2, kicker: '节目一', title: '示例节目', sub: '歌曲 · 表演者 3, 17, 25', note: '占位:在 SCENES 里替换,或粘贴 admin 导出的配置' },
-  { ch: '游戏', mode: 'manual', bg: 3, kicker: '互动环节', title: '示例小游戏', sub: '规则写在这', note: '' },
-  { ch: '节目', mode: 'manual', bg: 2, kicker: '节目二', title: '示例节目', sub: '舞蹈 · 表演者 8, 12', note: '' },
-  // —— 结尾(自动)——
+  // —— 节目单 1-10(原标注 LiDL/R4L 保留在 sub 里,开演前把 ____ 填上即可)——
+  { ch: '节目', mode: 'manual', bg: 2, kicker: '节目一', title: '奶龙', sub: '表演:____(待填) · LiDL', note: '' },
+  { ch: '节目', mode: 'manual', bg: 2, kicker: '节目二', title: '狼', sub: '表演:____(待填) · LiDL', note: '' },
+  { ch: '节目', mode: 'manual', bg: 3, kicker: '节目三', title: '街舞', sub: '表演:____(待填) · R4L', note: '' },
+  { ch: '节目', mode: 'manual', bg: 2, kicker: '节目四', title: '橘', sub: '表演:____(待填) · LiDL', note: '' },
+  { ch: '游戏', mode: 'manual', bg: 3, kicker: '互动一', title: 'NUM BOMB · 数字炸弹', sub: '参与:____(待填) · R4L', note: '规则:____(待填)' },
+  { ch: '节目', mode: 'manual', bg: 2, kicker: '节目五', title: 'Ai', sub: '表演:____(待填) · R4L', note: '' },
+  { ch: '节目', mode: 'manual', bg: 3, kicker: '节目六', title: 'Piano 独奏', sub: '约 8 分钟 · 表演:____(待填) · LiDL', note: '' },
+  { ch: '节目', mode: 'manual', bg: 2, kicker: '节目七', title: '天建国', sub: '表演:____(待填) · LiDL', note: '' },
+  { ch: '游戏', mode: 'manual', bg: 3, kicker: '互动二', title: '抢椅子', sub: 'BGM: Mad Piano Party · R4L', note: '人数/规则:____(待填)' },
+  { ch: '游戏', mode: 'manual', bg: 3, kicker: '互动三', title: '剥水果', sub: '参与:____(待填) · R4L', note: '规则:____(待填)' },
+  // —— 结尾 ——
   { ch: '结尾', mode: 'auto', dur: 8000, bg: 1, kicker: '致谢', title: '感谢每一位表演者', sub: '也感谢在场的每一个你' },
   { ch: '结尾', mode: 'auto', dur: 12000, bg: 0, kicker: 'A PAGE OF MEMORY', title: '我们,明年见', sub: '2027 · 新年快乐' },
 ];
