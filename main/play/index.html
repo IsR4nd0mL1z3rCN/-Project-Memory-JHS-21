@@ -457,6 +457,7 @@ function pickZip() {
 // ============================================================
 const audio = new Audio();
 let musicLoop = false, lastMusicName = '';
+let pauseTimer = null; // 随机暂停定时器
 
 function musicKeys() { return Object.keys(MEDIA).filter(k => k.includes('/') && MEDIA[k].kind === 'audio'); }
 
@@ -473,6 +474,7 @@ function musicPlay(q) {
   if (!q) { toast('用法: play 音乐名(先用 music 看列表)'); return; }
   const hit = findMusic(q);
   if (!hit) { toast('包里没有这首歌,输入 music 查看列表', true); return; }
+  clearTimeout(pauseTimer);
   lastMusicName = hit;
   audio.src = MEDIA[hit].url;
   audio.loop = musicLoop;
@@ -552,13 +554,27 @@ function runCmd(raw) {
     case 'first': case 'home': go(0); break;
     case 'last': case 'end': go(SCENES.length - 1); break;
     case 'play': musicPlay(arg); break;
-    case 'stop': audio.pause(); audio.currentTime = 0; toast('■ 已停止'); break;
+    case 'stop': clearTimeout(pauseTimer); audio.pause(); audio.currentTime = 0; toast('■ 已停止'); break;
     case 'again': case 'restart': case 'rs':
       if (!audio.src) { toast('没有正在播放的音乐', true); }
-      else { audio.currentTime = 0; audio.play().catch(() => {}); toast('↻ 从头播放'); }
+      else { clearTimeout(pauseTimer); audio.currentTime = 0; audio.play().catch(() => {}); toast('↻ 从头播放'); }
       break;
-    case 'pause': audio.pause(); toast('⏸ 已暂停'); break;
-    case 'resume': case 'cont': if (audio.src) audio.play().catch(() => {}); toast('▶ 继续'); break;
+    case 'pause': {
+      clearTimeout(pauseTimer);
+      const m = arg.match(/^(\d+(?:\.\d+)?)\s*[-~ ]\s*(\d+(?:\.\d+)?)$/);
+      if (m) {
+        if (!audio.src || audio.paused) { toast('没有正在播放的音乐', true); break; }
+        const lo = Math.min(parseFloat(m[1]), parseFloat(m[2]));
+        const hi = Math.max(parseFloat(m[1]), parseFloat(m[2]));
+        const sec = lo + Math.random() * (hi - lo);
+        toast('⏸ ' + sec.toFixed(1) + ' 秒后随机暂停(' + lo + '~' + hi + 's)');
+        pauseTimer = setTimeout(() => { audio.pause(); toast('⏸ 已随机暂停'); }, sec * 1000);
+        break;
+      }
+      audio.pause(); toast('⏸ 已暂停');
+      break;
+    }
+    case 'resume': case 'cont': clearTimeout(pauseTimer); if (audio.src) audio.play().catch(() => {}); toast('▶ 继续'); break;
     case 'vol': case 'volume': {
       const v = parseInt(arg, 10);
       if (isFinite(v)) setVol(v / 100); else toast('用法: vol 0-100');
@@ -589,6 +605,7 @@ const CMD_TABLE = [
   ['g 5 / goto 5', '跳到第 5 页'], ['first / last', '第一页 / 最后一页'],
   ['play 歌名', '播放包内音乐(模糊匹配)'], ['stop', '停止音乐'],
   ['again / restart', '从头播放'], ['pause / resume', '暂停 / 继续'],
+  ['pause 5-20', '在 5~20 秒内随机时刻暂停'],
   ['vol 50', '音量 0-100'], ['loop', '音乐循环开关'], ['music', '列出包内全部音乐'],
   ['bg 2', '换当前页背景(0-3)'], ['snow 200', '雪花数量'], ['speed 2', '雪花速度'],
   ['trans 800', '转场时长(ms)'], ['blur 12', '转场模糊(px)'], ['delay 2', '自动页额外停留(秒)'],
