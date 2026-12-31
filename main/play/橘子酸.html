@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>《橘子酸》· 三轨放映</title>
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Serif+SC:wght@400;600;900&family=Noto+Sans+SC:wght@300;400;500&display=swap">
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html,body{ height:100%; }
+  body{
+    background:#ffffff; overflow:hidden; -webkit-user-select:none; user-select:none;
+    font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;
+    padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  }
+
+  .screen{
+    position:relative; height:100vh; height:100dvh;
+    display:flex; align-items:center; justify-content:center;
+    background:#ffffff; overflow:hidden; container-type:size;
+  }
+  .title{
+    font-family:"Noto Serif SC","Songti SC","STSong",serif;
+    font-weight:900; color:#000;
+    font-size:min(38cqh, 15.5cqw);
+    letter-spacing:.02em; line-height:1; position:relative; z-index:2;
+  }
+  .kicker{ position:absolute; left:48px; top:40px; z-index:3;
+    font-size:12px; letter-spacing:.42em; color:rgba(0,0,0,.28); font-weight:300; }
+  .kicker b{ color:rgba(0,0,0,.55); font-weight:500; letter-spacing:.2em; }
+  .who{ position:absolute; left:48px; bottom:76px; z-index:3;
+    display:flex; align-items:center; gap:10px;
+    font-size:11px; letter-spacing:.16em; color:rgba(0,0,0,.26); }
+  .who i{ display:block; width:26px; height:1px; background:rgba(0,0,0,.26); }
+
+  /* ===== 底部时间条（观众可见） ===== */
+  .hudbar{
+    position:absolute; left:0; right:0; bottom:0; z-index:6;
+    display:flex; align-items:center; gap:min(2cqw,18px);
+    padding:1.2cqh 2.4cqw 1.6cqh; font-size:min(2.1cqh,1.5cqw);
+    color:rgba(20,20,20,.42); letter-spacing:.06em;
+    background:linear-gradient(180deg, rgba(255,255,255,0), rgba(255,255,255,.94) 45%);
+  }
+  .hudbar .hbar{ flex:1; height:4px; border-radius:2px; background:rgba(20,20,20,.10); overflow:hidden; cursor:pointer; }
+  .hudbar .hbar i{ display:block; height:100%; width:0; background:rgba(20,20,20,.45); }
+  .hudbar .t{ font-variant-numeric:tabular-nums; color:rgba(20,20,20,.50); }
+  .hudbar .st{ color:rgba(20,20,20,.30); }
+
+  /* ===== 隐藏式调音台：白底、无边框，只有 3 个竖滑块 + 1 个圆按键，全部淡灰 ===== */
+  .mixer{
+    position:fixed; right:26px; bottom:58px; z-index:9;
+    display:flex; align-items:flex-end; gap:18px;
+    background:#ffffff; border:0; box-shadow:none;
+    padding:10px 14px 8px;
+    opacity:1; transition:opacity .35s ease;
+  }
+  .mixer.hide{ opacity:0; pointer-events:none; }
+
+  .faders{ display:flex; align-items:flex-end; gap:20px; }
+  .faders input[type=range]{
+    -webkit-appearance:none; appearance:none;
+    writing-mode: vertical-lr; direction: rtl;
+    width:26px; height:170px; background:transparent; cursor:pointer; outline:none;
+  }
+  .faders input[type=range]::-webkit-slider-runnable-track{
+    width:2px; height:100%; background:rgba(0,0,0,.10); border-radius:1px;
+  }
+  .faders input[type=range]::-webkit-slider-thumb{
+    -webkit-appearance:none; appearance:none;
+    width:18px; height:18px; border-radius:50%;
+    background:rgba(0,0,0,.18); border:0; margin:0 -8px;
+  }
+  .faders input[type=range]::-moz-range-track{ width:2px; background:rgba(0,0,0,.10); }
+  .faders input[type=range]::-moz-range-thumb{ width:20px; height:20px; border:0; border-radius:50%; background:rgba(0,0,0,.16); }
+
+  .mixbtn{
+    width:34px; height:34px; margin-bottom:6px; border-radius:50%;
+    background:transparent; border:0; cursor:pointer; font-family:inherit;
+    font-size:15px; color:rgba(0,0,0,.26); line-height:1;
+  }
+  .mixbtn:hover{ color:rgba(0,0,0,.45); }
+</style>
+</head>
+<body>
+
+<section class="screen" id="screen">
+  <div class="kicker">节目 <b>04</b></div>
+  <div class="title">橘子酸</div>
+  <div class="who"><i></i>15 石镓齐 · 28 陈芊妤 · 33 汲欣然</div>
+
+  <div class="hudbar">
+    <span class="st" id="stTxt">未开始</span>
+    <div class="hbar" id="bar"><i id="barFill"></i></div>
+    <span class="t" id="timeTxt">00:00 / 03:41</span>
+  </div>
+</section>
+
+<!-- 调音台：左=伴奏 中=人声 右=念白；默认收起，动鼠标才浮出 -->
+<aside class="mixer hide" id="mixer">
+  <div class="faders">
+    <input type="range" id="sBg"    min="0" max="100" value="85" aria-label="伴奏">
+    <input type="range" id="sVoice" min="0" max="100" value="85" aria-label="人声">
+    <input type="range" id="sDrama" min="0" max="100" value="85" aria-label="念白">
+  </div>
+  <button class="mixbtn" id="btnPlay" aria-label="播放/暂停">▶</button>
+</aside>
+
+<audio id="bg"    src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/MLAybjd97ob7ksx4SIecPZHWnZc" preload="auto" crossorigin="anonymous"></audio>
+<audio id="voice" src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/FgFSbtrgDoanJYxjDXVckJ3Znme" preload="auto" crossorigin="anonymous"></audio>
+<audio id="drama" src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/PvpJb2HsuoqV6lxmP2kcgAaxnKf" preload="auto" crossorigin="anonymous"></audio>
+
+<script>
+/* ================= 三轨：左 伴奏 / 中 人声 / 右 念白（全长 3:41，已对齐） ================= */
+const tracks = {
+  bg:    { el: document.getElementById('bg'),    vol:.85 },
+  voice: { el: document.getElementById('voice'), vol:.85 },
+  drama: { el: document.getElementById('drama'), vol:.85 }
+};
+const master = .95;
+const bar = document.getElementById('bar'), barFill = document.getElementById('barFill');
+const timeTxt = document.getElementById('timeTxt'), stTxt = document.getElementById('stTxt');
+const mixer = document.getElementById('mixer');
+const btnPlay = document.getElementById('btnPlay');
+
+const fmt = s => !isFinite(s) ? '00:00'
+  : String(Math.floor(s/60)).padStart(2,'0') + ':' + String(Math.floor(s%60)).padStart(2,'0');
+
+function applyVol(){
+  for(const t of Object.values(tracks)) t.el.volume = Math.max(0, Math.min(1, t.vol * master));
+}
+applyVol();
+
+let playing = false;
+const clock = () => tracks.bg.el;      // 伴奏当主时钟
+
+async function playAll(){
+  const t = clock().currentTime || 0;
+  for(const x of Object.values(tracks)) x.el.currentTime = t;
+  try{ await Promise.all(Object.values(tracks).map(x => x.el.play())); }catch(e){}
+  playing = true; setPlayUI();
+}
+function pauseAll(){
+  for(const x of Object.values(tracks)) x.el.pause();
+  playing = false; setPlayUI();
+}
+function togglePlay(){ playing ? pauseAll() : playAll(); }
+function restart(){
+  for(const x of Object.values(tracks)){ x.el.pause(); x.el.currentTime = 0; }
+  playing = false; paint(); setPlayUI();
+}
+function setPlayUI(){
+  btnPlay.textContent = playing ? '❚❚' : '▶';
+  stTxt.textContent = playing ? '播放中' : (clock().currentTime > 0 ? '已暂停' : '未开始');
+}
+
+function paint(){
+  const a = clock(), d = a.duration || 221;
+  barFill.style.width = (d ? a.currentTime/d*100 : 0) + '%';
+  timeTxt.textContent = fmt(a.currentTime) + ' / ' + fmt(d);
+}
+clock().addEventListener('timeupdate', paint);
+clock().addEventListener('loadedmetadata', paint);
+clock().addEventListener('ended', ()=>{ playing = false; setPlayUI(); paint(); });
+
+/* 三轨防漂移：每 1.2 秒对齐一次（>0.25s 才校正） */
+setInterval(()=>{
+  if(!playing) return;
+  const t = clock().currentTime;
+  for(const [k,x] of Object.entries(tracks)){
+    if(k === 'bg') continue;
+    if(Math.abs(x.el.currentTime - t) > .25) x.el.currentTime = t;
+  }
+}, 1200);
+
+/* ================= 三个滑块（左中右 = 伴奏/人声/念白） ================= */
+[['sBg','bg'],['sVoice','voice'],['sDrama','drama']].forEach(([id,key])=>{
+  document.getElementById(id).addEventListener('input', e=>{
+    tracks[key].vol = e.target.value/100;
+    applyVol();
+  });
+});
+btnPlay.addEventListener('click', togglePlay);
+
+/* 进度条点击跳转（三轨同时） */
+bar.addEventListener('click', e=>{
+  const r = bar.getBoundingClientRect();
+  const d = clock().duration || 221;
+  const t = (e.clientX - r.left)/r.width * d;
+  for(const x of Object.values(tracks)) x.el.currentTime = t;
+  paint();
+});
+
+/* ================= 调音台显隐：默认完全看不见，动鼠标才浮出，停 3 秒自动隐去 ================= */
+let hideTimer = null, pinned = false;
+function showMixer(){
+  mixer.classList.remove('hide');
+  clearTimeout(hideTimer);
+  if(!pinned) hideTimer = setTimeout(()=> mixer.classList.add('hide'), 3000);
+}
+function toggleMixer(){
+  pinned = !pinned;
+  if(pinned) { clearTimeout(hideTimer); mixer.classList.remove('hide'); }
+  else showMixer();
+}
+window.addEventListener('pointermove', ()=>{ if(!pinned) showMixer(); }, { passive:true });
+window.addEventListener('pointerdown', ()=>{ if(!pinned) showMixer(); }, { passive:true });
+
+/* ================= 键位 ================= */
+document.addEventListener('keydown', e=>{
+  const k = e.key.toLowerCase();
+  if(e.code === 'Space' || e.code === 'Enter'){ e.preventDefault(); togglePlay(); return; }
+  if(k === 'r'){ e.preventDefault(); restart(); return; }
+  if(k === 't'){ e.preventDefault(); toggleMixer(); return; }
+  if(k === 'f'){ e.preventDefault(); toggleFs(); return; }
+  if(e.key === 'Escape'){ e.preventDefault(); pauseAll(); return; }
+});
+function toggleFs(){
+  const d = document.documentElement;
+  if(!document.fullscreenElement){
+    (d.requestFullscreen || d.webkitRequestFullscreen || function(){}).call(d);
+  } else {
+    (document.exitFullscreen || document.webkitExitFullscreen || function(){}).call(d);
+  }
+}
+
+/* 触屏：点屏幕浮出调音台，再点一次收起（点滑块/按键时不算） */
+document.getElementById('screen').addEventListener('touchend', e=>{
+  if(e.target.closest('.mixer')) return;
+  toggleMixer();
+}, { passive:true });
+
+paint(); setPlayUI();
+</script>
+</body>
+</html>
