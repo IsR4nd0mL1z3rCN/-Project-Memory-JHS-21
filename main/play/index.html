@@ -157,23 +157,24 @@ let SCENES = [
   { mode: 'auto', loop: true, dur: 9000, bg: 0, kicker: '2026 → 2027', title: '元旦联欢会', sub: '即将开始 · 敬请期待' },
   { mode: 'auto', type: 'video', bg: 0, src: '', title: '开场视频', note: '可选项:不填 src 会自动跳过本页' },
   { mode: 'auto', dur: 6000, bg: 0, kicker: '2027', title: '元旦联欢会', sub: '正式开始' },
-  { mode: 'manual', bg: 2, kicker: '节目一', title: '奶龙AI短片', sub: '负责人:李鼎良 · 表演:____(待填)', note: '' },
-  { mode: 'manual', bg: 2, kicker: '节目二', title: '《新·狼》', sub: '舞台剧 · 01陈浩宇 15石镓齐 28陈芊妤 33汲欣然 36刘雨昕 44周奕含', note: '负责人:李鼎良 · 约 15 分钟 · 音效页:空格播/停 ←→换条',
+  { mode: 'manual', bg: 2, kicker: '节目一', title: '《新·狼》', sub: '舞台剧 · 01陈浩宇 15石镓齐 28陈芊妤 33汲欣然 36刘雨昕 44周奕含', note: '负责人:李鼎良 · 约 15 分钟 · 音效页:空格播/停 ←→换条',
     link: '/main/play/狼.html' },
-  { mode: 'manual', bg: 3, kicker: '节目三', title: '街舞', sub: '舞蹈 · 06柯伟昊', note: '负责人:R4L' },
-  { mode: 'manual', bg: 2, kicker: '节目四', title: '歌曲演唱《橘子酸》', sub: '歌曲 · 15石镓齐 28陈芊妤 33汲欣然', note: '负责人:李鼎良 · 约 3 分钟' },
+  { mode: 'manual', bg: 3, kicker: '节目二', title: '街舞', sub: '舞蹈 · 06柯伟昊', note: '负责人:R4L' },
+  { mode: 'manual', bg: 2, kicker: '节目三', title: '歌曲演唱《橘子酸》', sub: '歌曲 · 15石镓齐 28陈芊妤 33汲欣然', note: '负责人:李鼎良 · 约 3 分钟 · 三轨调音页:空格播/停 T 调音台',
+    link: '/main/play/橘子酸.html' },
   { mode: 'manual', bg: 2, kicker: '互动一', title: '奶娃游戏',
     sub: '抽人 → 选奶蛙 → 惩罚 · 1–46 号', note: '空格下一步 · 1–4 选奶蛙 · P 暂停',
     link: '/main/play/奶娃游戏.html' },
   { mode: 'manual', bg: 3, kicker: '互动二', title: 'NUM BOMB · 数字炸弹', link: '/main/play/数字炸弹.html' },
-  { mode: 'manual', bg: 2, kicker: '节目五', title: 'AI 短片', sub: '23包可寒 · 约 8 分钟', note: '负责人:R4L' },
-  { mode: 'manual', bg: 3, kicker: '节目六', title: '钢琴演奏', sub: '乐器演奏 · 42杨卓尔 · 约 8 分钟', note: '负责人:李鼎良', type: 'piano', tracks: [
+  { mode: 'manual', bg: 2, kicker: '节目四', title: 'AI 短片', sub: '23包可寒 · 约 8 分钟', note: '负责人:R4L' },
+  { mode: 'manual', bg: 3, kicker: '节目五', title: '钢琴演奏', sub: '乐器演奏 · 42杨卓尔 · 约 8 分钟', note: '负责人:李鼎良', type: 'piano', tracks: [
     { name: '《风暴交响曲》+音乐剧《海上钢琴师》节选', src: 'zip:media/piano1.mp3' },
     { name: '《名侦探柯南》主题曲', src: 'zip:media/piano2.mp3' },
     { name: '《藏海花·天葬·三日寂静》', src: 'zip:media/piano3.mp3' },
   ] },
-  { mode: 'manual', bg: 2, kicker: '节目七', title: '复仇者联盟', sub: '表演:10陆青旭 12钱一铭 01陈浩宇 等', note: '' },
-  { mode: 'manual', bg: 3, kicker: '互动三', title: '抢椅子', sub: 'BGM: Mad Piano Party', note: '负责人:R4L' },
+  { mode: 'manual', bg: 2, kicker: '节目六', title: '复仇者联盟', sub: '表演:10陆青旭 12钱一铭 01陈浩宇 等', note: '' },
+  { mode: 'manual', bg: 3, kicker: '互动三', title: '抢椅子', sub: 'BGM: Mad Piano Party', note: '负责人:R4L',
+    link: '/main/play/抢椅子.html' },
   { mode: 'manual', bg: 3, kicker: '互动四', title: '剥水果', sub: '参与:____(待定)', note: '负责人:R4L' },
   { mode: 'auto', dur: 8000, bg: 1, kicker: '致谢', title: '感谢每一位表演者', sub: '也感谢在场的每一个你' },
   { mode: 'auto', dur: 12000, bg: 0, kicker: 'A PAGE OF MEMORY', title: '我们,明年见', sub: '2027 · 新年快乐' },
@@ -258,11 +259,11 @@ let showingA = true, videoEl = null;
 
 function sceneHTML(s) {
   if (s.type === 'video') {
-    if (s.src) return `<div class="scene bg-${s.bg}"><video class="media" src="${s.src}" autoplay muted playsinline></video></div>`;
+    if (s.src) return `<div class="scene bg-${s.bg}"><div class="ph"><div class="kicker">${s.kicker || 'VIDEO'}</div><div class="mid">${s.title}</div><a class="play-btn media-btn" href="#"><span>▶ 播放视频</span></a><div class="note">${s.note || '按下播放,视频带声音'}</div></div></div>`;
     return `<div class="scene bg-${s.bg}"><div class="ph"><div class="kicker">VIDEO PLACEHOLDER</div><div class="mid">${s.title}</div><div class="note">占位:给本页填 src(zip:media/xx.mp4 或 https 地址)</div></div></div>`;
   }
   if (s.type === 'image') {
-    if (s.src) return `<div class="scene bg-${s.bg}"><img class="media" src="${s.src}" alt=""></div>`;
+    if (s.src) return `<div class="scene bg-${s.bg}"><div class="ph"><div class="kicker">${s.kicker || 'IMAGE'}</div><div class="mid">${s.title}</div><a class="play-btn media-btn" href="#"><span>▶ 展示图片</span></a><div class="note">${s.note || '按下展示大图'}</div></div></div>`;
     return `<div class="scene bg-${s.bg}"><div class="ph"><div class="kicker">IMAGE PLACEHOLDER</div><div class="mid">${s.title}</div><div class="note">占位:给本页填 src(zip:media/xx.jpg 或 https 地址)</div></div></div>`;
   }
   if (s.type === 'piano') {
@@ -288,14 +289,26 @@ function sceneHTML(s) {
 function mount(s) {
   const layer = showingA ? stageB : stageA;
   layer.innerHTML = sceneHTML(s);
-  videoEl = layer.querySelector('video');
-  if (videoEl) {
-    videoEl.addEventListener('ended', next);
-    videoEl.addEventListener('error', () => { toast('视频加载失败,自动跳到下一页', true); next(); });
-    const tryPlay = () => { videoEl.muted = false; videoEl.play().catch(() => {}); };
-    addEventListener('pointerdown', tryPlay, { once: true });
-    addEventListener('keydown', tryPlay, { once: true });
+  videoEl = layer.querySelector('video') || null;
+}
+
+// 素材页:点了"播放/展示"才真正加载(点击=用户手势,视频可带声播放)
+function playMedia() {
+  const s = SCENES[cur];
+  if (!s || !isMedia(s) || !s.src) { toast('本页没有可播放的素材', true); return; }
+  const layer = showingA ? stageA : stageB; // 当前可见层
+  s._shown = true;
+  if (s.type === 'video') {
+    layer.innerHTML = `<div class="scene bg-${s.bg}"><video class="media" src="${s.src}" autoplay playsinline></video></div>`;
+    videoEl = layer.querySelector('video');
+    videoEl.addEventListener('ended', () => next(false));
+    videoEl.addEventListener('error', () => toast('视频加载失败,检查 zip 里有没有这个文件', true));
+    videoEl.play().catch(() => toast('播放被浏览器拦截:先点一下页面任意处', true));
+  } else {
+    layer.innerHTML = `<div class="scene bg-${s.bg}"><img class="media" src="${s.src}" alt=""></div>`;
+    if (s.mode === 'auto') { clearTimeout(timer); timer = setTimeout(() => next(false), (s.dur || 5000) + TUNE.autoDelay * 1000); }
   }
+  celebrate();
 }
 
 function render(i, from) {
@@ -323,6 +336,7 @@ function render(i, from) {
 }
 
 async function blackSwap(old, neo) {
+  swapping = true;
   const b = $('black');
   b.style.transition = 'opacity 1s ease';
   b.style.opacity = '1';
@@ -332,30 +346,35 @@ async function blackSwap(old, neo) {
   showingA = !showingA;
   await wait(80);
   if (!blackHold) b.style.opacity = '0';
+  swapping = false;
 }
 
 // —— 推进逻辑 ——
-let cur = -1, timer = null;
+let cur = -1, timer = null, lastNav = 0, swapping = false;
 function schedule(s) {
   clearTimeout(timer);
   if (s.mode !== 'auto') return;
-  if (s.type === 'video' && videoEl) return; // 视频靠 ended 事件
+  if (isMedia(s) && s.src && !s._shown) return; // 素材页:点了播放才走(视频靠 ended)
   const waitMs = (s.dur || 5000) + TUNE.autoDelay * 1000;
-  timer = setTimeout(next, waitMs);
+  timer = setTimeout(() => next(false), waitMs);
 }
-function next() {
+function next(manual) {
   const s = SCENES[cur];
   let n;
   if (s && s.loop) {
     let a = cur, b = cur;
     while (a > 0 && SCENES[a - 1].loop) a--;
     while (b < SCENES.length - 1 && SCENES[b + 1].loop) b++;
-    n = cur < b ? cur + 1 : a;
+    // 手动按键 = 结束暖场,进入正片;自动计时只在暖场内循环
+    n = manual ? Math.min(b + 1, SCENES.length - 1) : (cur < b ? cur + 1 : a);
   } else n = Math.min(cur + 1, SCENES.length - 1);
   if (n !== cur) go(n);
 }
 function prev() { go(Math.max(cur - 1, 0)); }
 function go(i) {
+  const now = Date.now();
+  if (swapping || (cur >= 0 && now - lastNav < 350)) return; // 黑场中/冷却中,吞掉连按
+  lastNav = now;
   // 可选项:无 src 的视频页(如开场视频)按翻页方向自动跳过
   const dir = i >= cur ? 1 : -1;
   let j = Math.max(0, Math.min(i, SCENES.length - 1));
@@ -554,6 +573,10 @@ function runCmd(raw) {
     case 'help': case '?': case 'h': toggleHelp('cmd'); break;
     case 'list': case 'ls': toggleHelp('pages'); break;
     case 'music': case 'songs': toggleHelp('music'); break;
+    case 'vplay': case 'media': playMedia(); break;
+    case 'vpause': if (videoEl && videoEl.src) { videoEl.pause(); toast('⏸ 视频已暂停'); } else toast('当前页没有视频', true); break;
+    case 'vresume': if (videoEl && videoEl.src) { videoEl.play().catch(() => {}); toast('▶ 视频继续'); } else toast('当前页没有视频', true); break;
+    case 'vrestart': if (videoEl && videoEl.src) { videoEl.currentTime = 0; videoEl.play().catch(() => {}); toast('↻ 视频从头播放'); } else toast('当前页没有视频', true); break;
     case 'n': case 'next': next(); break;
     case 'p': case 'prev': prev(); break;
     case 'g': case 'goto': case 'go': {
@@ -618,6 +641,7 @@ const CMD_TABLE = [
   ['again / restart', '从头播放'], ['pause / resume', '暂停 / 继续'],
   ['pause 5-20', '在 5~20 秒内随机时刻暂停'],
   ['vol 50', '音量 0-100'], ['loop', '音乐循环开关'], ['music', '列出包内全部音乐'],
+  ['vplay / media', '播放当前页的视频/图片'], ['vpause / vresume', '视频暂停 / 继续'], ['vrestart', '视频从头播放'],
   ['bg 2', '换当前页背景(0-3)'], ['snow 200', '雪花数量'], ['speed 2', '雪花速度'],
   ['trans 800', '转场时长(ms)'], ['blur 12', '转场模糊(px)'], ['delay 2', '自动页额外停留(秒)'],
   ['tune', '查看当前调参'], ['save', '保存调参默认值(需管理员密码)'],
@@ -692,7 +716,7 @@ addEventListener('keydown', e => {
     return;
   }
   switch (e.code) {
-    case 'Space': case 'ArrowRight': e.preventDefault(); next(); break;
+    case 'Space': case 'ArrowRight': e.preventDefault(); next(true); break;
     case 'ArrowLeft': prev(); break;
     case 'Home': go(0); break;
     case 'End': go(SCENES.length - 1); break;
@@ -717,10 +741,15 @@ document.addEventListener('click', e => {
   const a = e.target.closest && e.target.closest('a.play-btn');
   if (!a) return;
   e.preventDefault();
+  if (a.classList.contains('media-btn')) { playMedia(); return; } // 素材页:按下才放
   const b = $('black');
   b.style.transition = 'opacity 1s ease';
   b.style.opacity = '1';
-  setTimeout(() => { location.href = a.getAttribute('href'); }, 1050);
+  setTimeout(() => {
+    let href = a.getAttribute('href');
+    if (!/[?&]page=/.test(href)) href += (href.includes('?') ? '&' : '?') + 'page=' + (cur + 1);
+    location.href = href;
+  }, 1050);
 });
 
 // ============================================================
