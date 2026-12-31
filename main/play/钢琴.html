@@ -74,7 +74,7 @@ const $ = id => document.getElementById(id);
 const wait = ms => new Promise(r => setTimeout(r, ms));
 
 const DEFAULT_TRACKS = [
-  { name: '《风暴交响曲》+音乐剧《海上钢琴师》节选', src: 'zip:media/piano1.mp3' },
+  { name: '《风暴交响曲》+音乐剧《海上钢琴师》节选', src: 'https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/FPbUb0E4wo7cpwxDF0LccPc6nlc' },
   { name: '《名侦探柯南》主题曲', src: 'zip:media/piano2.mp3' },
   { name: '《藏海花·天葬·三日寂静》', src: 'zip:media/piano3.mp3' },
 ];
@@ -203,11 +203,13 @@ $('ret').onclick = e => {
 
 // —— 启动:读 program.zip,找 type==='piano' 的场景 ——
 (async function boot() {
-  let tip = '未找到 program.zip,使用内置曲目表(音频请放 zip 的 media/)';
+  let tip = '曲目 01 已就绪(线上音频),02/03 待补音频';
   try {
     const r = await fetch('program.zip', { cache: 'no-store' });
-    if (r.ok) {
-      const files = await unzip(await r.arrayBuffer());
+    const buf = r.ok ? await r.arrayBuffer() : null;
+    const isZip = buf && buf.byteLength > 4 && new DataView(buf).getUint32(0, true) === 0x04034b50;
+    if (isZip) {
+      const files = await unzip(buf);
       for (const [name, data] of Object.entries(files)) {
         const entry = { url: URL.createObjectURL(new Blob([data])), kind: kindOf(name) };
         MEDIA[name] = entry;
@@ -226,7 +228,7 @@ $('ret').onclick = e => {
         }
       }
     }
-  } catch (e) { tip = 'program.zip 读取失败:' + e; }
+  } catch (e) { tip = '没读到 program.zip(不影响:曲目 01 用内置音频)'; }
 
   TRACKS = TRACKS.map((t, i) => {
     let url = resolveSrc(t.src);
